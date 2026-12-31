@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="keywords" content="システムダイナミクス,行動ゲーム理論,地球温暖化,炭素価格,公平性">
+<title>気候変動・二階層行動ゲーム×SD研究 v3.2（エアロゾル脱硫・2層海洋・2プール炭素）</title>
+<style>
+  :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0f766e; --blue:#0284c7; --red:#dc2626; --amber:#b45309; --ok:#059669; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink); line-height:1.58; }
+  .wrap { max-width:1180px; margin:0 auto; padding:22px 18px 48px; }
+  header { background:linear-gradient(135deg,#0f172a 0%,#134e4a 100%); color:#fff; border-radius:18px; padding:28px 28px 24px; margin-bottom:18px; }
+  .eyebrow { display:inline-block; font-size:.75rem; font-weight:700; letter-spacing:.04em; background:rgba(255,255,255,.15); padding:4px 10px; border-radius:999px; }
+  h1 { margin:10px 0 8px; font-size:clamp(1.35rem,2.6vw,1.95rem); line-height:1.3; }
+  .subtitle { margin:0 0 14px; font-size:.93rem; color:rgba(255,255,255,.9); max-width:920px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .btn { display:inline-block; border:1px solid var(--line); background:#fff; color:var(--ink); text-decoration:none; padding:7px 12px; border-radius:9px; font-size:.82rem; font-weight:650; cursor:pointer; }
+  header .btn { background:rgba(255,255,255,.12); color:#fff; border-color:rgba(255,255,255,.28); }
+  header .btn-primary { background:#14b8a6; color:#042f2e; border-color:#14b8a6; }
+  .btn-active { background:#0f766e !important; color:#fff !important; border-color:#0f766e !important; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-bottom:16px; }
+  .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .kpi-label { font-size:.77rem; color:var(--muted); font-weight:700; }
+  .kpi-val { font-size:1.55rem; font-weight:800; margin:3px 0; font-variant-numeric:tabular-nums; }
+  .kpi-sub { font-size:.76rem; color:var(--muted); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:16px; }
+  h2 { margin:0 0 10px; font-size:1.22rem; display:flex; align-items:center; gap:9px; }
+  .sec-num { background:#0f766e; color:#fff; border-radius:8px; font-size:.78rem; padding:2px 8px; }
+  .callout { border-left:4px solid var(--accent); background:#f0fdfa; border-radius:10px; padding:12px 15px; margin:10px 0; font-size:.88rem; }
+  .callout.bad { border-left-color:var(--red); background:#fef2f2; }
+  .callout ul { margin:6px 0 0; padding-left:18px; }
+  .callout li { margin:3px 0; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .charts-4 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:10px; }
+  .cpanel { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; }
+  .ctitle { display:flex; justify-content:space-between; align-items:center; font-size:.8rem; font-weight:700; margin-bottom:6px; gap:8px; flex-wrap:wrap; }
+  .leg { display:flex; gap:9px; font-size:.72rem; font-weight:600; color:var(--muted); }
+  .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:middle; }
+  canvas { width:100%; height:auto; display:block; }
+  #cMap { cursor:crosshair; touch-action:none; }
+  .controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:12px; }
+  .ctrl { border:1px solid var(--line); border-radius:10px; padding:9px 11px; background:#f8fafc; }
+  .ctrl label { display:flex; justify-content:space-between; font-size:.79rem; font-weight:700; margin-bottom:4px; }
+  .ctrl input { width:100%; accent-color:#0f766e; }
+  .hint { font-size:.71rem; color:var(--muted); margin-top:2px; }
+  .status { margin-top:10px; padding:10px 13px; border-radius:10px; background:#f1f5f9; border:1px solid var(--line); font-size:.84rem; font-variant-numeric:tabular-nums; }
+  .phase-grid { display:grid; grid-template-columns:1.25fr .75fr; gap:12px; margin-top:10px; align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:.81rem; }
+  th, td { border-bottom:1px solid var(--line); padding:7px 8px; text-align:left; }
+  th { background:#f1f5f9; font-weight:700; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .wrap-tbl { overflow-x:auto; }
+  .best { background:#ecfdf5; }
+  .badge { display:inline-block; padding:2px 7px; border-radius:999px; font-size:.71rem; font-weight:700; }
+  .badge.ok { background:#d1fae5; color:#065f46; }
+  .badge.warn { background:#fef3c7; color:#92400e; }
+  footer { text-align:center; font-size:.8rem; color:var(--muted); margin-top:20px; }
+  @media (max-width:860px) { .charts-4, .phase-grid { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="eyebrow">v3.2 物理深化｜10ストック・OOS 9/9全勝・FaIR差≤0.05℃・Ruleset v3 監査済（2026-12-29・exploratory）</span>
+    <h1>地球温暖化・異常気象対策の二階層行動ゲーム × SD研究 v3.2</h1>
+    <p class="subtitle">
+      v3.1（Kaya需要・農業ガス分離・炭素価格参入希釈）に <strong>③人為エアロゾル冷却と脱硫アンマスキング・Geoffroy 2層海洋熱応答・Joos 2プール炭素循環</strong> を実装。期間外検証（2016–2024）は <strong>4/9 → 7/9 → 9/9 全勝</strong> へ改善し、<code>ecs_co2=3.03℃</code>・FaIR-lite差 <strong>≤ 0.050℃</strong> を達成しました（v2.0は比較用に別保管）。
+    </p>
+    <div class="actions">
+      <a class="btn btn-primary" href="../">🎮 3分挑戦＆4役交渉ゲーム</a>
+      <a class="btn" href="../guide/">🔰 やさしい入門ガイド v3.2</a>
+      <a class="btn" href="../facilitator.md">📋 30分WS進行表</a>
+      <a class="btn" href="./data_provenance.md">データ来歴台帳</a>
+      <a class="btn" href="./validation_action_report.md">検証・LHS・分離レポート</a>
+      <a class="btn" href="./study_memo.md">検討メモ (.md)</a>
+      <a class="btn" href="./audit_report.md">厳格監査表 (.md)</a>
+      <a class="btn" href="./model_sfd.svg">日本語SFD図 (.svg)</a>
+      <a class="btn" href="./sdynamics_preview.html">XMILEプレビュー</a>
+      <a class="btn" href="./observed_1990_2024.csv" download="observed_1990_2024.csv">一次CSV</a>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="kpi-label">現状延長 Baseline（2100年）</div><div class="kpi-val" style="color:var(--red);">+2.95 ℃</div><div class="kpi-sub">価格 $39/t・累積費用 100.4%GDP・年・不公平 1.54</div></div>
+    <div class="kpi"><div class="kpi-label">2目的パレート候補（case-022 / 046）</div><div class="kpi-val" style="color:var(--ok);">+2.38℃</div><div class="kpi-sub">価格 $235/t・2050緩和 2.88%GDP・不公平 1.02</div></div>
+    <div class="kpi"><div class="kpi-label">非CO₂同時ゼロ化の追加冷却</div><div class="kpi-val" style="color:var(--blue);">−0.398 ℃</div><div class="kpi-sub">ピーク差（CO₂のみ 2.02 vs 全GHG 1.62℃）</div></div>
+    <div class="kpi"><div class="kpi-label">実装一致・期間外検証</div><div class="kpi-val" style="color:var(--accent);">OOS 9 / 9</div><div class="kpi-sub">FaIR差 ≤ 0.050℃・48ケース誤差 ≤ <code>5.00e-12</code>（exploratory）</div></div>
+  </div>
+
+  <section class="card">
+    <h2><span class="sec-num">0</span> バッドニュースと主な知見（確認済事実と仮定の分離）</h2>
+    <div class="callout bad">
+      <strong>限界・注意点（現時点で断定できないこと）</strong>
+      <ul>
+        <li><strong>費用・適応投資・南北公平性は文献アンカーと様式化仮定を含む</strong>：2024年の緩和費用（`~0.18% GDP`）・適応投資（`~0.09% GDP`）は IPCC AR6 / CPI-UNEP に合わせた尺度であり、国別の直接観測パネルから推定したものではない。承認区分は <code>exploratory</code>。</li>
+        <li><strong>OOS 9/9 全勝後も残る弱点</strong>：炭素価格 <code>P</code> はRMSEでは両対照に勝利する一方、相関係数は弱い（<code>r=+0.055</code>、EU-ETS MSR急騰の時期は未モデル化）。<code>E_co2</code>（<code>r=+0.218</code>）は2020コロナ急落、気温 <code>H</code> はENSO年次変動を含まない。</li>
+        <li><strong>CDR（負の排出）未実装</strong>：永続炭素プール・<code>ecs_co2=3.03℃</code>・<code>MACC=6.5</code> 下では、<code>N=240</code> LHSで強パッケージが <code>1.5℃</code> 未満になる確率は <strong><code>0.0%</code></strong>（ゼロGHG反例でも脱硫アンマスキングでピーク <code>+1.62℃</code>）。</li>
+        <li><strong>4目的パレート候補は48件中33件</strong>：昇温・被害・費用・不公平を同時に最小化する単一解は存在せず、価値判断（どの目的を重視するか）で優先候補が変わる。</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <strong>v3.2 で新しく見えた物理整合とトレードオフ</strong>
+      <ul>
+        <li><strong>OOS 4/9 → 7/9 → 9/9 全勝＆FaIR-lite差 ≤ 0.050℃（1990–2015学習のみ）</strong>：<code>C</code> RMSE <code>12.09 → 2.75</code>、<code>H</code> RMSE <code>0.1224</code>（線形対照 <code>0.1600</code>）。多ガスFaIR-liteとの2100年差は <code>baseline +0.050℃</code>・強パッケージ <code>+0.033℃</code>・全GHGゼロ <code>+0.040℃</code>。</li>
+        <li><strong>メタン・農業ガス対策は低費用で即効</strong>：<code>baseline → case-004</code>（<code>ch4_push=0.75</code>）は累積費用わずか <code>+1.3 %GDP・年</code> で 2100年 <code>-0.162℃</code>（2050年 <code>-0.097℃</code>）。</li>
+        <li><strong>資金還流（<code>transfer=0.50</code>）は南北負担格差を大きく反転</strong>：強CBAM下で平均不公平指数が <code>1.34 → 1.03</code>。<code>N=240</code> LHS でも高還流が <code>98.3%</code> で低昇温（中央値では閾値超過が少なく気温差は僅少）。</li>
+        <li><strong>ゼロ排出反例（脱硫アンマスキング可視化）</strong>：<code>run-ji79zi_g</code>（全GHGゼロ）でピーク <code>+1.623℃</code>（2029.8年）・2100年 <code>+1.354℃</code>。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card" id="simulator">
+    <h2><span class="sec-num">1</span> 5レバー体験シミュレータ（10ストック・公式XMILEと誤差 ≤ 10⁻⁶）</h2>
+    <div class="toolbar" id="presetBar">
+      <button class="btn btn-active" data-preset="baseline" type="button">1. 現状延長 baseline (+2.95℃)</button>
+      <button class="btn" data-preset="ch4Only" type="button">2. CH4対策のみ (+2.79℃)</button>
+      <button class="btn" data-preset="cbamLow" type="button">3. 強CBAM低還流 (+2.69℃)</button>
+      <button class="btn" data-preset="cbamHigh" type="button">4. 強CBAM高還流 (+2.69℃)</button>
+      <button class="btn" data-preset="rfOnly" type="button">5. 財源分離のみ (+2.67℃)</button>
+      <button class="btn" data-preset="c22" type="button">6. パレート① case-022 (+2.38℃)</button>
+      <button class="btn" data-preset="c46" type="button">7. パレート② case-046 (+2.39℃)</button>
+    </div>
+
+    <div class="charts-4">
+      <div class="cpanel"><div class="ctitle"><span>① 気温上昇 H(t) ℃ ＆ 体感被害指数 D(t)</span><span class="leg"><span><span class="dot" style="background:#dc2626;"></span>H(t)</span><span><span class="dot" style="background:#d97706;"></span>D(t)</span><span><span class="dot" style="background:#0f172a;"></span>HadCRUT5</span></span></div><canvas id="cTemp" width="520" height="245"></canvas></div>
+      <div class="cpanel"><div class="ctitle"><span>② 炭素価格 P($/t) ・実効価格 P_eff($/t) ・協調 xN</span><span class="leg"><span><span class="dot" style="background:#0284c7;"></span>P</span><span><span class="dot" style="background:#059669;"></span>P_eff</span><span><span class="dot" style="background:#7c3aed;"></span>xN (右軸%)</span></span></div><canvas id="cPrice" width="520" height="245"></canvas></div>
+      <div class="cpanel"><div class="ctitle"><span>③ 緩和実施費用・適応投資額（世界GDP比 %）</span><span class="leg"><span><span class="dot" style="background:#0f766e;"></span>緩和</span><span><span class="dot" style="background:#d97706;"></span>適応</span><span><span class="dot" style="background:#2563eb;"></span>資金還流</span></span></div><canvas id="cCost" width="520" height="245"></canvas></div>
+      <div class="cpanel"><div class="ctitle"><span>④ 南北負担格差指数（1.0=均等・1.5=反発閾値）</span><span class="leg"><span><span class="dot" style="background:#b91c1c;"></span>格差指数</span><span><span class="dot" style="background:#64748b;"></span>閾値1.5</span></span></div><canvas id="cIneq" width="520" height="245"></canvas></div>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl"><label><span>CBAM強度</span><span id="vCbam">0.18</span></label><input id="sCbam" type="range" min="0" max="1.6" step="0.02" value="0.18"><div class="hint">境界漏洩遮蔽・クラブ誘因</div></div>
+      <div class="ctrl"><label><span>適応偏重 p_adapt</span><span id="vAdapt">1.25</span></label><input id="sAdapt" type="range" min="0.3" max="2.4" step="0.05" value="1.25"><div class="hint">適応投資と防災整備の係数</div></div>
+      <div class="ctrl"><label><span>財源競合 γ_crowd</span><span id="vCrowd">0.90</span></label><input id="sCrowd" type="range" min="0" max="1.6" step="0.05" value="0.90"><div class="hint">低＝R5a競合弱化（R5b遮蔽は残存）</div></div>
+      <div class="ctrl"><label><span>メタン専用対策</span><span id="vCh4">0.00</span></label><input id="sCh4" type="range" min="0" max="1.0" step="0.05" value="0.00"><div class="hint">化石/廃棄物CH4の低コスト削減</div></div>
+      <div class="ctrl"><label><span>途上国資金還流率</span><span id="vTr">0.08</span></label><input id="sTr" type="range" min="0" max="0.80" step="0.02" value="0.08"><div class="hint">CBAM+25%炭素収入の移転比率</div></div>
+      <div class="ctrl"><label><span>不公平反発係数</span><span id="vEq">0.55</span></label><input id="sEq" type="range" min="0" max="1.5" step="0.05" value="0.55"><div class="hint">格差&gt;1.5時の協調低下圧力</div></div>
+      <div class="ctrl"><label><span>難削減コスト MACC</span><span id="vMacc">6.5</span></label><input id="sMacc" type="range" min="1.5" max="16" step="0.5" value="6.5"><div class="hint">事前上限6.5（低＝ブレークスルー）</div></div>
+      <div class="ctrl"><label><span>CO₂気候感度 ECS</span><span id="vEcs">3.03</span></label><input id="sEcs" type="range" min="2.0" max="4.5" step="0.05" value="3.03"><div class="hint">IPCC AR6 中心値 3.0℃ 付近</div></div>
+    </div>
+    <div class="status" id="simStatus"></div>
+
+    <h3 style="margin-top:16px;font-size:1rem;">2100年終点分類図（パラメータ断面｜平衡点・分岐図ではありません）</h3>
+    <div class="toolbar" id="planeBar">
+      <button class="btn btn-active" data-plane="cbam_tr" type="button">CBAM × 資金還流率</button>
+      <button class="btn" data-plane="cbam_ch4" type="button">CBAM × メタン対策</button>
+      <button class="btn" data-plane="cbam_crowd" type="button">CBAM × 財源競合</button>
+      <button class="btn" data-plane="tr_eq" type="button">資金還流率 × 反発係数</button>
+    </div>
+    <div class="phase-grid">
+      <div class="cpanel"><div class="ctitle"><span id="planeTitle">2100年終点分類図</span><span id="mapMeta" style="font-size:.73rem;color:var(--muted);"></span></div><canvas id="cMap" width="560" height="335"></canvas><div class="hint" style="margin-top:4px;">図をクリック／ドラッグすると2つのスライダーを直接動かせます。</div></div>
+      <div class="cpanel" id="mapLegend" style="font-size:.8rem;"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="sec-num">2</span> 48ケース直積代表比較（費用・価格・公平性を別列表示）</h2>
+    <div class="wrap-tbl">
+      <table>
+        <thead><tr><th>ケース</th><th class="num">(cbam,adapt,crowd,ch4,tr)</th><th class="num">2100 H</th><th class="num">価格 P (実効)</th><th class="num">2050 緩和/適応%GDP</th><th class="num">累積費用</th><th class="num">平均不公平</th><th class="num">∫D dt</th><th>位置づけ</th></tr></thead>
+        <tbody>
+          <tr>
+          <td><code>baseline</code></td>
+          <td class="num">(0.18,1.25,0.90,0.00,0.08)</td>
+          <td class="num">+2.953℃</td>
+          <td class="num">$39 ($32)</td>
+          <td class="num">1.42% / 0.17%</td>
+          <td class="num">100.4</td>
+          <td class="num">1.54</td>
+          <td class="num">85.29</td>
+          <td>基準延長</td>
+        </tr>
+          <tr>
+          <td><code>case-004</code></td>
+          <td class="num">(0.18,1.25,0.90,0.75,0.08)</td>
+          <td class="num">+2.791℃</td>
+          <td class="num">$39 ($32)</td>
+          <td class="num">1.43% / 0.16%</td>
+          <td class="num">101.7</td>
+          <td class="num">1.52</td>
+          <td class="num">80.92</td>
+          <td>CH4のみ</td>
+        </tr>
+          <tr>
+          <td><code>case-001</code></td>
+          <td class="num">(0.18,1.25,0.15,0.00,0.08)</td>
+          <td class="num">+2.673℃</td>
+          <td class="num">$119 ($112)</td>
+          <td class="num">2.55% / 0.16%</td>
+          <td class="num">175.4</td>
+          <td class="num">1.34</td>
+          <td class="num">79.88</td>
+          <td>財源分離のみ</td>
+        </tr>
+          <tr>
+          <td><code>case-019</code></td>
+          <td class="num">(1.30,1.25,0.90,0.00,0.08)</td>
+          <td class="num">+2.691℃</td>
+          <td class="num">$230 ($230)</td>
+          <td class="num">2.27% / 0.16%</td>
+          <td class="num">163.3</td>
+          <td class="num">1.34</td>
+          <td class="num">79.66</td>
+          <td>強CBAM低還流</td>
+        </tr>
+          <tr>
+          <td><code>case-023</code></td>
+          <td class="num">(1.30,1.25,0.90,0.00,0.50)</td>
+          <td class="num">+2.691℃</td>
+          <td class="num">$230 ($230)</td>
+          <td class="num">2.27% / 0.16%</td>
+          <td class="num">163.3</td>
+          <td class="num">1.03</td>
+          <td class="num">79.66</td>
+          <td>強CBAM高還流</td>
+        </tr>
+          <tr>
+          <td><code>case-038</code></td>
+          <td class="num">(0.80,1.75,0.15,0.75,0.50)</td>
+          <td class="num">+2.399℃</td>
+          <td class="num">$223 ($220)</td>
+          <td class="num">2.83% / 0.19%</td>
+          <td class="num">201.8</td>
+          <td class="num">1.02</td>
+          <td class="num">67.57</td>
+          <td>中CBAM統合</td>
+        </tr>
+          <tr class="best">
+          <td><code>case-022</code></td>
+          <td class="num">(1.30,1.25,0.15,0.75,0.50)</td>
+          <td class="num">+2.382℃</td>
+          <td class="num">$235 ($235)</td>
+          <td class="num">2.88% / 0.15%</td>
+          <td class="num">202.3</td>
+          <td class="num">1.02</td>
+          <td class="num">72.09</td>
+          <td>2目的パレート①</td>
+        </tr>
+          <tr class="best">
+          <td><code>case-046</code></td>
+          <td class="num">(1.30,1.75,0.15,0.75,0.50)</td>
+          <td class="num">+2.386℃</td>
+          <td class="num">$235 ($234)</td>
+          <td class="num">2.86% / 0.19%</td>
+          <td class="num">204.4</td>
+          <td class="num">1.01</td>
+          <td class="num">67.24</td>
+          <td>2目的パレート②</td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="sec-num">3</span> 全9一次年次系列 期間外検証（2016–2024, n=9）vs 単純対照</h2>
+    <div class="wrap-tbl">
+      <table>
+        <thead><tr><th>系列</th><th class="num">In RMSE (90–15)</th><th class="num">OOS ETS有 (RMSE / r)</th><th class="num">OOS 線形 / 2015固定</th><th class="num">2020除外 (SD/固定)</th><th>判定</th></tr></thead>
+        <tbody>
+          <tr>
+          <td><code>C</code>（NOAA CO₂過剰量）</td>
+          <td class="num">6.7374</td>
+          <td class="num">2.7531 (r=+0.999)</td>
+          <td class="num">40.8434 / 111.0420</td>
+          <td class="num">2.9194 / 112.3975</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>E_co2</code>（GCB 2025 CO₂排出）</td>
+          <td class="num">0.9829</td>
+          <td class="num">0.9868 (r=+0.218)</td>
+          <td class="num">3.6842 / 1.0331</td>
+          <td class="num">0.7297 / 0.7568</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>M</code>（NOAA CH₄過剰量）</td>
+          <td class="num">1.2788</td>
+          <td class="num">0.9147 (r=+0.993)</td>
+          <td class="num">3.7001 / 4.4423</td>
+          <td class="num">0.9112 / 4.5539</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>E_ch4</code>（OWID CH₄排出）</td>
+          <td class="num">0.1017</td>
+          <td class="num">0.2142 (r=+0.964)</td>
+          <td class="num">0.2344 / 0.5222</td>
+          <td class="num">0.2271 / 0.5445</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>E_n2o</code>（OWID N₂O排出）</td>
+          <td class="num">0.0297</td>
+          <td class="num">0.0148 (r=+0.971)</td>
+          <td class="num">0.0231 / 0.1245</td>
+          <td class="num">0.0157 / 0.1260</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>H</code>（HadCRUT5 気温）</td>
+          <td class="num">0.0942</td>
+          <td class="num">0.1224 (r=+0.536)</td>
+          <td class="num">0.1600 / 0.1622</td>
+          <td class="num">0.1296 / 0.1685</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>xN</code>（RFF CO₂価格カバー率）</td>
+          <td class="num">0.0172</td>
+          <td class="num">0.0918 (r=+0.954)</td>
+          <td class="num">0.0974 / 0.0949</td>
+          <td class="num">0.0860 / 0.1007</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>P</code>（RFF 炭素価格水準）</td>
+          <td class="num">0.0732</td>
+          <td class="num">0.0512 (r=+0.055)</td>
+          <td class="num">0.0738 / 0.0959</td>
+          <td class="num">0.0538 / 0.0964</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+          <tr>
+          <td><code>xF</code>（Ember 電力風力+太陽）</td>
+          <td class="num">0.0083</td>
+          <td class="num">0.0511 (r=+0.997)</td>
+          <td class="num">0.0662 / 0.0594</td>
+          <td class="num">0.0514 / 0.0609</td>
+          <td><span class="badge ok">両対照より低RMSE</span></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>版: v3.2-aerosol-2box-2pool (2026-12-29) ｜ 外部CDN依存ゼロ ｜ <a href="./data_provenance.md" style="color:var(--accent);">来歴台帳</a> ｜ <a href="./validation_action_report.md" style="color:var(--accent);">検証レポート</a> ｜ <a href="./audit_report.md" style="color:var(--accent);">監査表</a> ｜ <a href="../" style="color:var(--accent);">ゲーム版トップ</a></footer>
+</div>
+<script>
+(function() {
+  const MODEL_PARAMS = {
+    C_PI: 2163.4894080000004,
+    a_perm_C: 0.4413,
+    tau_perm_C: 780.0,
+    c_perm0_frac: 0.79,
+    tau_H: 4.5,
+    tau_deep: 145.0,
+    ocean_exch: 0.42,
+    Hd0: 0.2,
+    aer_forcing_w: 0.24,
+    aer_desulf_yr: 28.0,
+    tip_C: 1500.0,
+    tip_scale: 600.0,
+    tip_w: 0.12,
+    ref_ch4_co2e: 92.64313575,
+    ref_n2o_em: 2.9357786,
+    ch4_forcing_w: 0.145,
+    n2o_forcing_w: 0.057,
+    ch4_max_abate: 0.5,
+    n2o_max_abate: 0.32,
+    Espan_co2: 36.0,
+    max_abate: 0.95,
+    leak_w: 0.18,
+    policy_year: 35.0,
+    ramp: 2.0,
+    hist_cbam: 0.18,
+    hist_adapt: 1.25,
+    hist_crowd: 0.9,
+    hist_ch4_push: 0.0,
+    hist_transfer: 0.08,
+    adapt_life: 26.0,
+    adapt_mask_frac: 0.76,
+    hazard_ref: 0.55,
+    urg_half: 0.3,
+    adapt_base_gdp: 0.00025,
+    adapt_spend_scale: 0.00095,
+    adapt_capital_gdp_scale: 0.032,
+    price_adjust_years: 2.5,
+    price_steepness: 3.0,
+    price_floor_norm: 0.01,
+    price_half_norm: 0.075,
+    p_entrant_norm: 0.05,
+    p_max_norm: 2.5,
+    p_urg_w: 0.3,
+    p_cbam_w: 0.95,
+    p_firm_w: 1.2,
+    mitig_cost_scale: 1.65,
+    ch4_cost_scale: 0.35,
+    n2o_cost_scale: 0.45,
+    cost_horizon_years: 75.0,
+    cbam_incidence_scale: 0.004,
+    south_mitig_share: 0.45,
+    south_adapt_need_share: 0.72,
+    south_damage_mult: 1.35,
+    north_damage_mult: 0.7,
+    damage_gdp_scale: 0.025,
+    inequity_threshold: 1.5,
+    equity_backlash_w: 0.55,
+    lam: 5.0,
+    tau_N: 4.5,
+    tau_F: 6.0,
+    gamma_n_leak: 1.65,
+    beta_lob: 1.45,
+    g_learn: 1.75,
+    leak_p: 1.95,
+    cit_pref: 0.52,
+    china_ets_start: 30.0,
+    china_ets_dur: 1.5,
+    china_ets_share: 0.13579982,
+    china_ets_price_bite: 0.74,
+    cbam_bite_link: 1.0,
+    cbam_leak_on: 1.0,
+    cbam_club_on: 1.0,
+    crowd_payoff_on: 1.0,
+    crowd_budget_on: 1.0,
+    equity_feedback_on: 1.0,
+    zero_ghg_test: 0.0,
+    zero_co2_only_test: 0.0,
+    A0: 0.08,
+    cum_cost0: 0.0,
+    C0: 591.9245,
+    M0: 76.14419,
+    H0: 0.5813556419346406,
+    xN0: 0.003298,
+    P0: 0.011301,
+    xF0: 0.00033,
+    ref_co2_1990: 28.56121,
+    gdp_1990: 35.29409994044554,
+    gdp_span: 210.0,
+    gdp_lin_yr: 21.78827340973334,
+    gdp_half_yr: 70.17000913144017,
+    s_gdp_1990: 0.1898620176755361,
+    s_gdp_span: 0.38,
+    s_gdp_half_yr: 32.10773422571912,
+    tau_fast_C: 6.181034526955323,
+    ch4_lifetime: 10.879165682002181,
+    ecs_co2: 3.026129218257301,
+    i0_co2: 0.77906055092738,
+    co2_aeei_horizon: 177.67999263506556,
+    E0_ch4: 7.150480347232189,
+    k_ch4: 0.03963316170988405,
+    E0_n2o: 2.2464400133572138,
+    k_n2o: 0.013150730119832492,
+    kappa: 3.776595694867082,
+    c_nat: 1.1186518030585773,
+    alpha_p: 1.95572703246966,
+    c_firm: 0.4828532970782961,
+    macc: 6.499999999999996,
+    p_pioneer_norm: 0.5199999999999999,
+    p_niche_scale: 0.034999999999999996,
+    p_dilute_gain: 1.6112786468990306,
+    p_cost_offset: 1.0499999999999998
+  };
+  const OBS = [{ t:0, y:1990, C:591.924, M:76.144, H:0.7171, xN:0.00330, P:0.01130, xF:0.00033 },
+    { t:1, y:1991, C:602.353, M:76.939, H:0.6954, xN:0.00540, P:0.25776, xF:0.00037 },
+    { t:2, y:1992, C:607.723, M:77.758, H:0.4814, xN:0.00651, P:0.29108, xF:0.00042 },
+    { t:3, y:1993, C:613.481, M:77.836, H:0.5222, xN:0.00694, P:0.30034, xF:0.00049 },
+    { t:4, y:1994, C:625.155, M:78.266, H:0.5900, xN:0.00713, P:0.31271, xF:0.00060 },
+    { t:5, y:1995, C:639.552, M:78.787, H:0.7334, xN:0.00750, P:0.28792, xF:0.00067 },
+    { t:6, y:1996, C:653.172, M:78.973, H:0.6332, xN:0.00811, P:0.29134, xF:0.00072 },
+    { t:7, y:1997, C:661.810, M:79.220, H:0.7788, xN:0.00760, P:0.31346, xF:0.00090 },
+    { t:8, y:1998, C:682.511, M:80.069, H:0.9338, xN:0.00728, P:0.34974, xF:0.00116 },
+    { t:9, y:1999, C:698.776, M:80.584, H:0.6810, xN:0.00685, P:0.36692, xF:0.00148 },
+    { t:10, y:2000, C:707.881, M:80.654, H:0.6876, xN:0.00698, P:0.32711, xF:0.00211 },
+    { t:11, y:2001, C:720.411, M:80.504, H:0.8458, xN:0.00668, P:0.34193, xF:0.00255 },
+    { t:12, y:2002, C:736.053, M:80.613, H:0.9000, xN:0.00648, P:0.36641, xF:0.00336 },
+    { t:13, y:2003, C:755.976, M:80.970, H:0.9007, xN:0.00633, P:0.40438, xF:0.00393 },
+    { t:14, y:2004, C:769.984, M:80.955, H:0.8239, xN:0.00649, P:0.40184, xF:0.00507 },
+    { t:15, y:2005, C:785.860, M:80.732, H:0.9634, xN:0.07148, P:0.34816, xF:0.00598 },
+    { t:16, y:2006, C:802.748, M:80.786, H:0.9290, xN:0.06900, P:0.29055, xF:0.00736 },
+    { t:17, y:2007, C:816.367, M:81.276, H:0.9482, xN:0.07054, P:0.03794, xF:0.00905 },
+    { t:18, y:2008, C:832.866, M:81.713, H:0.8221, xN:0.06886, P:0.27910, xF:0.01157 },
+    { t:19, y:2009, C:844.384, M:82.212, H:0.9533, xN:0.06591, P:0.20943, xF:0.01484 },
+    { t:20, y:2010, C:861.894, M:82.627, H:1.0369, xN:0.06567, P:0.22343, xF:0.01778 },
+    { t:21, y:2011, C:876.447, M:82.942, H:0.8942, xN:0.06897, P:0.18245, xF:0.02291 },
+    { t:22, y:2012, C:892.245, M:83.328, H:0.9341, xN:0.09596, P:0.09185, xF:0.02781 },
+    { t:23, y:2013, C:913.646, M:83.737, H:0.9801, xN:0.11828, P:0.06890, xF:0.03308 },
+    { t:24, y:2014, C:928.744, M:84.442, H:1.0294, xN:0.12682, P:0.07891, xF:0.03806 },
+    { t:25, y:2015, C:946.721, M:85.333, H:1.1816, xN:0.14423, P:0.09506, xF:0.04519 },
+    { t:26, y:2016, C:973.337, M:86.023, H:1.2894, xN:0.14418, P:0.09310, xF:0.05215 },
+    { t:27, y:2017, C:990.069, M:86.517, H:1.2017, xN:0.14335, P:0.10240, xF:0.06225 },
+    { t:28, y:2018, C:1008.669, M:87.108, H:1.1191, xN:0.14826, P:0.15467, xF:0.06958 },
+    { t:29, y:2019, C:1027.891, M:87.822, H:1.2476, xN:0.15526, P:0.18623, xF:0.07914 },
+    { t:30, y:2020, C:1046.257, M:88.754, H:1.2794, xN:0.14875, P:0.18706, xF:0.09149 },
+    { t:31, y:2021, C:1063.845, M:89.987, H:1.1184, xN:0.28455, P:0.18465, xF:0.10293 },
+    { t:32, y:2022, C:1082.367, M:91.227, H:1.1578, xN:0.28547, P:0.23165, xF:0.11881 },
+    { t:33, y:2023, C:1100.033, M:92.029, H:1.4568, xN:0.28449, P:0.22676, xF:0.13370 },
+    { t:34, y:2024, C:1126.804, M:92.643, H:1.5373, xN:0.29144, P:0.23070, xF:0.15000 }];
+  const PRESETS = {
+    baseline: { cbam: 0.18, adapt: 1.25, crowd: 0.90, ch4Push: 0.00, transfer: 0.08, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    ch4Only:  { cbam: 0.18, adapt: 1.25, crowd: 0.90, ch4Push: 0.75, transfer: 0.08, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    cbamLow:  { cbam: 1.30, adapt: 1.25, crowd: 0.90, ch4Push: 0.00, transfer: 0.08, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    cbamHigh: { cbam: 1.30, adapt: 1.25, crowd: 0.90, ch4Push: 0.00, transfer: 0.50, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    rfOnly:   { cbam: 0.18, adapt: 1.25, crowd: 0.15, ch4Push: 0.00, transfer: 0.08, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    c22:      { cbam: 1.30, adapt: 1.25, crowd: 0.15, ch4Push: 0.75, transfer: 0.50, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 },
+    c46:      { cbam: 1.30, adapt: 1.75, crowd: 0.15, ch4Push: 0.75, transfer: 0.50, eqBacklash: 0.55, macc: 6.499999999999996, ecs: 3.026129218257301 }
+  };
+  const REGS = [
+    { key: "A", label: "終点A: H≤2.45℃ かつ 不公平≤1.0", color: "#059669" },
+    { key: "B", label: "終点B: H≤2.45℃（格差残存）", color: "#0284c7" },
+    { key: "C", label: "終点C: 2.45<H≤2.70℃", color: "#d97706" },
+    { key: "D", label: "終点D: 2.70<H≤2.95℃", color: "#7c3aed" },
+    { key: "E", label: "終点E: H>2.95℃", color: "#dc2626" }
+  ];
+  const RMAP = {}; REGS.forEach(r => RMAP[r.key] = r);
+  const PLANES = {
+    cbam_tr:    { title: "CBAM × 資金還流率", xK: "cbam", xL: "CBAM", xMin: 0, xMax: 1.6, yK: "transfer", yL: "資金還流率", yMin: 0, yMax: 0.8 },
+    cbam_ch4:   { title: "CBAM × メタン対策", xK: "cbam", xL: "CBAM", xMin: 0, xMax: 1.6, yK: "ch4Push", yL: "CH4対策", yMin: 0, yMax: 1.0 },
+    cbam_crowd: { title: "CBAM × 財源競合", xK: "cbam", xL: "CBAM", xMin: 0, xMax: 1.6, yK: "crowd", yL: "財源競合", yMin: 0, yMax: 1.6 },
+    tr_eq:      { title: "資金還流率 × 反発係数", xK: "transfer", xL: "資金還流率", xMin: 0, xMax: 0.8, yK: "eqBacklash", yL: "反発係数", yMin: 0, yMax: 1.5 }
+  };
+  let state = { ...PRESETS.baseline }, curPlane = "cbam_tr", mapGeom = null, mapDragging = false;
+  const el = id => document.getElementById(id);
+
+  function sig2(z) {
+    return z >= 0 ? 1.0 - 1.0 / (2.0 * (1.0 + z + z * z)) : 1.0 / (2.0 * (1.0 - z + z * z));
+  }
+  function clamp01(x) { return x <= 0.0 ? 0.0 : (x >= 1.0 ? 1.0 : x); }
+
+  function evalRates(t, s, p) {
+    const M = MODEL_PARAMS;
+    const Cp = s[0], Cf = s[1], Mc = s[2], H = s[3], Hd = s[4], A = s[5], N = s[6], P = s[7], F = s[8];
+    const C = Cp + Cf;
+    const ph = clamp01(t <= M.policy_year ? 0.0 : (t - M.policy_year) / M.ramp);
+    const cbamS = p.cbam ?? M.hist_cbam;
+    const adaptS = p.adapt ?? M.hist_adapt;
+    const crowdS = p.crowd ?? M.hist_crowd;
+    const ch4S = p.ch4Push ?? M.hist_ch4_push;
+    const trS = p.transfer ?? M.hist_transfer;
+    const ecs = p.ecs ?? M.ecs_co2;
+    const macc = p.macc ?? M.macc;
+    const eqBw = p.eqBacklash ?? M.equity_backlash_w;
+
+    const cbam = M.hist_cbam + ph * (cbamS - M.hist_cbam);
+    const adp  = M.hist_adapt + ph * (adaptS - M.hist_adapt);
+    const crd  = M.hist_crowd + ph * (crowdS - M.hist_crowd);
+    const ch4p = M.hist_ch4_push + ph * (ch4S - M.hist_ch4_push);
+    const trsh = M.hist_transfer + ph * (trS - M.hist_transfer);
+
+    const cbamLeak = M.hist_cbam + M.cbam_leak_on * (cbam - M.hist_cbam);
+    const cbamClub = M.hist_cbam + M.cbam_club_on * (cbam - M.hist_cbam);
+
+    const u = t <= M.china_ets_start ? 0.0 : Math.min(1.0, (t - M.china_ets_start) / M.china_ets_dur);
+    const chinaComm = u <= 0.5 ? M.china_ets_share * 2.0 * u * u : M.china_ets_share * (1.0 - 2.0 * (1.0 - u) * (1.0 - u));
+    const chinaTent = u <= 0.5 ? 4.0 * u : 4.0 * (1.0 - u);
+    const chinaRate = M.china_ets_share * chinaTent / M.china_ets_dur;
+    const unpricedRatio = (1.0 - N) >= 0.0 ? (1.0 - N) / (1.0 - chinaComm) : 0.0;
+    const cbamUpg = cbam <= M.hist_cbam ? 0.0 : Math.min(1.0, (cbam - M.hist_cbam) / 0.82);
+    const chinaBite = M.china_ets_price_bite + M.cbam_bite_link * (1.0 - M.china_ets_price_bite) * cbamUpg;
+    const nEff = Math.max(0.0, N - (1.0 - chinaBite) * chinaComm);
+
+    const pPos = Math.max(0.0, P);
+    const pEff = nEff * pPos;
+    const pSig = pEff / (pEff + M.price_half_norm);
+
+    const t2 = t * t;
+    const ttGdp = t * (t + M.gdp_lin_yr);
+    const worldGdp = M.gdp_1990 + M.gdp_span * ttGdp / (ttGdp + M.gdp_half_yr * M.gdp_half_yr);
+    const southShare = M.s_gdp_1990 + M.s_gdp_span * t2 / (t2 + M.s_gdp_half_yr * M.s_gdp_half_yr);
+
+    const aeeiFac = 1.0 + t / M.co2_aeei_horizon;
+    const unabCo2 = worldGdp * M.i0_co2 / (aeeiFac * aeeiFac);
+    const unabCh4 = M.E0_ch4 + M.k_ch4 * (worldGdp - M.gdp_1990);
+    const unabN2o = M.E0_n2o + M.k_n2o * (worldGdp - M.gdp_1990);
+
+    const leakUn = Math.max(0.12, 1.0 - 0.65 * cbamLeak);
+    const co2Ab = M.max_abate * (0.42 * pSig + 0.58 * F);
+    const ch4Ab = M.ch4_max_abate * (0.15 * pSig + 0.85 * ch4p * nEff);
+    const n2oAb = M.n2o_max_abate * (0.15 * pSig + 0.85 * ch4p * nEff);
+
+    const emCo2 = unabCo2 * (1.0 - co2Ab + M.leak_w * nEff * (1.0 - nEff) * leakUn);
+    const emCh4 = unabCh4 * (1.0 - ch4Ab);
+    const emN2o = unabN2o * (1.0 - n2oAb);
+    const dCp = M.a_perm_C * emCo2 - Cp / M.tau_perm_C;
+    const dCf = (1.0 - M.a_perm_C) * emCo2 - Cf / M.tau_fast_C;
+    const ch4Decay = Mc / M.ch4_lifetime;
+
+    const logCo2 = 3.0 * C / (2.0 * M.C_PI + C);
+    const nonCo2 = M.ch4_forcing_w * (Mc / M.ref_ch4_co2e) + M.n2o_forcing_w * (emN2o / M.ref_n2o_em);
+    const aerRatio = M.aer_forcing_w * (emCo2 / M.ref_co2_1990) / (1.0 + t2 / (M.aer_desulf_yr * M.aer_desulf_yr));
+    const tip = C > M.tip_C ? (C - M.tip_C) / M.tip_scale : 0.0;
+    const eqH = ecs * (logCo2 + nonCo2 - aerRatio) + M.tip_w * tip / (1.0 + tip);
+    const dH = (eqH - H - M.ocean_exch * (H - Hd)) / M.tau_H;
+    const dHd = (H - Hd) / M.tau_deep;
+
+    const exc = H > M.hazard_ref ? H - M.hazard_ref : 0.0;
+    const felt = exc * (1.0 - M.adapt_mask_frac * A);
+    const urg = felt / (felt + M.urg_half);
+
+    const co2Cost = 0.1 * unabCo2 * co2Ab * M.mitig_cost_scale * (0.15 + 0.85 * co2Ab * co2Ab);
+    const nonCo2Cost = 0.1 * (unabCh4 * ch4Ab * M.ch4_cost_scale * (0.20 + 0.80 * ch4Ab) + unabN2o * n2oAb * M.n2o_cost_scale * (0.20 + 0.80 * n2oAb));
+    const mitigGdp = (co2Cost + nonCo2Cost) / worldGdp;
+    const adaptGdp = M.adapt_base_gdp + M.adapt_spend_scale * adp * exc * (1.0 - 0.50 * A);
+    const totCostGdp = mitigGdp + adaptGdp;
+
+    const revGdp = (0.1 * emCo2 * pEff) / worldGdp;
+    const cbamBorder = M.cbam_incidence_scale * cbam * N * (1.0 - N) * (0.35 + pPos);
+    const trGdp = trsh * (0.25 * revGdp + cbamBorder);
+
+    const sCost = M.south_mitig_share * mitigGdp + M.south_adapt_need_share * adaptGdp + cbamBorder - trGdp;
+    const nCost = (1.0 - M.south_mitig_share) * mitigGdp + (1.0 - M.south_adapt_need_share) * adaptGdp - cbamBorder + trGdp;
+    const sInt = Math.max(0.0, sCost / southShare + M.south_damage_mult * M.damage_gdp_scale * felt);
+    const nInt = Math.max(0.005, nCost / (1.0 - southShare) + M.north_damage_mult * M.damage_gdp_scale * felt);
+    const inequity = sInt / nInt;
+    const excIneq = inequity > M.inequity_threshold ? inequity - M.inequity_threshold : 0.0;
+
+    const aIn = (adaptGdp / M.adapt_capital_gdp_scale) * (1.0 - A);
+    const aOut = A * (1.0 + 0.25 * H) / M.adapt_life;
+
+    const cap = Math.max(0.10, 1.0 - 0.90 * M.crowd_budget_on * crd * A);
+    const payN = M.kappa * urg + (cbamClub - M.gamma_n_leak * leakUn) * N + M.beta_lob * (F - 0.42) - (M.c_nat + 1.15 * M.crowd_payoff_on * crd * A + M.equity_feedback_on * eqBw * excIneq);
+    const payF = M.alpha_p * pSig * cap + M.g_learn * (F - 0.34) - macc * F * F + M.cit_pref * urg - M.c_firm - M.leak_p * (0.18 + F) * (1.0 - nEff) * leakUn;
+    const dNJoin = (chinaComm + (1.0 - chinaComm) * sig2(M.lam * payN)) / M.tau_N + chinaRate * unpricedRatio;
+    const dNDef = N / M.tau_N;
+    const dN = dNJoin - dNDef;
+    const dNPos = dN >= 0.0 ? dN : 0.0;
+    const pDrive = M.p_urg_w * urg + M.p_cbam_w * cbamClub + M.p_firm_w * F - M.p_cost_offset - 0.35 * M.crowd_budget_on * crd * A;
+    const pBroad = M.price_floor_norm + (M.p_max_norm - M.price_floor_norm) * sig2(M.price_steepness * pDrive);
+    const pTarget = (M.p_niche_scale * M.p_pioneer_norm + N * pBroad) / (N + M.p_niche_scale);
+    const pExcEntrant = pPos > M.p_entrant_norm ? pPos - M.p_entrant_norm : 0.0;
+    const pDilution = M.p_dilute_gain * (dNPos / (N + 0.008)) * pExcEntrant;
+    const dP = (pTarget - P) / M.price_adjust_years - pDilution;
+
+    return {
+      d: [
+        dCp, dCf, emCh4 - ch4Decay, dH, dHd, aIn - aOut,
+        dN,
+        dP,
+        (sig2(M.lam * payF) - F) / M.tau_F,
+        totCostGdp / M.cost_horizon_years,
+      ],
+      E_co2: emCo2, E_ch4: emCh4, E_n2o: emN2o, D: felt,
+      pEff, mitigGdp, adaptGdp, trGdp, inequity, worldGdp,
+    };
+  }
+
+  function simulateRK4(p, tEnd, dt, stride) {
+    const M = MODEL_PARAMS;
+    const steps = Math.round(tEnd / dt);
+    const cp0 = M.C0 * M.c_perm0_frac, cf0 = M.C0 * (1.0 - M.c_perm0_frac);
+    let y = [cp0, cf0, M.M0, M.H0, M.Hd0, M.A0, M.xN0, M.P0, M.xF0, M.cum_cost0];
+    const out = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i * dt;
+      const r0 = evalRates(t, y, p);
+      if (i % stride === 0) {
+        out.push({
+          t, year: 1990 + t, C: y[0] + y[1], M: y[2], H: y[3], Hd: y[4], A: y[5], xN: y[6], P: y[7], xF: y[8], cumCost: y[9],
+          E_co2: r0.E_co2, E_ch4: r0.E_ch4, E_n2o: r0.E_n2o, D: r0.D,
+          pEff: r0.pEff, mitigGdp: r0.mitigGdp, adaptGdp: r0.adaptGdp, trGdp: r0.trGdp, inequity: r0.inequity, worldGdp: r0.worldGdp,
+        });
+      }
+      if (i === steps) break;
+      const k1 = r0.d;
+      const k2 = evalRates(t + 0.5 * dt, y.map((v, j) => v + 0.5 * dt * k1[j]), p).d;
+      const k3 = evalRates(t + 0.5 * dt, y.map((v, j) => v + 0.5 * dt * k2[j]), p).d;
+      const k4 = evalRates(t + dt, y.map((v, j) => v + dt * k3[j]), p).d;
+      y = y.map((v, j) => v + (dt / 6.0) * ((k1[j] + k4[j]) + 2.0 * (k2[j] + k3[j])));
+    }
+    return out;
+  }
+
+  function setup(id) {
+    const c = el(id), r = c.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(240, Math.round(r.width || c.width)), h = Math.max(180, Math.round(r.height || c.height));
+    if (c.width !== w * dpr || c.height !== h * dpr) { c.width = w * dpr; c.height = h * dpr; }
+    const ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+  }
+  function drawSeries(id, data, lines, opts) {
+    const { ctx, w, h } = setup(id); ctx.clearRect(0, 0, w, h);
+    const yMax = opts.yMax, right = opts.rightAxis || null;
+    const pL = 58, pR = right ? 52 : 18, pT = 18, pB = 38, pw = w - pL - pR, ph = h - pT - pB;
+    const xYears = [1990, 2010, 2025, 2050, 2075, 2100];
+    // Historical shading (1990-2024)
+    const x24 = pL + pw * 34 / 110;
+    ctx.fillStyle = "rgba(241,245,249,.9)"; ctx.fillRect(pL, pT, x24 - pL, ph);
+    ctx.fillStyle = "#64748b"; ctx.font = "9.5px system-ui,sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText("実績 1990–2024", pL + 5, pT + 4);
+    // Horizontal & vertical gridlines
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const py = pT + ph * (1 - i / 4);
+      ctx.strokeStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(pL, py); ctx.lineTo(pL + pw, py); ctx.stroke();
+    }
+    ctx.save(); ctx.strokeStyle = "#e2e8f0"; ctx.setLineDash([2, 3]);
+    xYears.forEach(yr => {
+      const px = pL + pw * (yr - 1990) / 110;
+      ctx.beginPath(); ctx.moveTo(px, pT); ctx.lineTo(px, pT + ph); ctx.stroke();
+    });
+    ctx.restore();
+    // 2025 policy start marker
+    const x25 = pL + pw * 35 / 110;
+    ctx.save(); ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x25, pT); ctx.lineTo(x25, pT + ph); ctx.stroke(); ctx.restore();
+    // Horizontal reference lines
+    (opts.refLines || []).forEach(([v, col, lbl]) => {
+      const py = pT + ph * (1 - v / yMax);
+      ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = 1.1; ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(pL, py); ctx.lineTo(pL + pw, py); ctx.stroke(); ctx.restore();
+      if (lbl) {
+        ctx.fillStyle = col; ctx.font = "bold 9.5px system-ui,sans-serif";
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom"; ctx.fillText(lbl, pL + pw - 4, py - 2);
+      }
+    });
+    // Curves
+    lines.forEach(([fn, col]) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.beginPath();
+      data.forEach((d, i) => {
+        const px = pL + pw * d.t / 110, py = pT + ph * (1 - Math.max(0, Math.min(1, fn(d) / yMax)));
+        i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      });
+      ctx.stroke();
+    });
+    // Observed dots
+    if (opts.obsKey) {
+      OBS.forEach(pt => {
+        const px = pL + pw * pt.t / 110, py = pT + ph * (1 - Math.max(0, Math.min(1, pt[opts.obsKey] / yMax)));
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(px, py, 1.9, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+    // Crisp axis spines (left Y, bottom X, optional right Y)
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(pL, pT); ctx.lineTo(pL, pT + ph); ctx.lineTo(pL + pw, pT + ph);
+    ctx.stroke();
+    if (right) {
+      ctx.strokeStyle = right.color || "#334155"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pL + pw, pT); ctx.lineTo(pL + pw, pT + ph); ctx.stroke();
+    }
+    // Ticks & tick labels
+    ctx.font = "10.5px system-ui,sans-serif";
+    for (let i = 0; i <= 4; i++) {
+      const f = i / 4, py = pT + ph * (1 - f);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pL - 5, py); ctx.lineTo(pL, py); ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(opts.fmtY(yMax * f), pL - 7, py);
+      if (right) {
+        ctx.strokeStyle = right.color || "#334155"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(pL + pw, py); ctx.lineTo(pL + pw + 5, py); ctx.stroke();
+        ctx.fillStyle = right.color || "#1e293b"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(right.fmt(right.max * f), pL + pw + 7, py);
+      }
+    }
+    xYears.forEach(yr => {
+      const px = pL + pw * (yr - 1990) / 110;
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, pT + ph); ctx.lineTo(px, pT + ph + 5); ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(String(yr), px, pT + ph + 7);
+    });
+    // Axis titles
+    ctx.fillStyle = "#334155"; ctx.font = "bold 11px system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+    ctx.fillText("年 (1990–2100)", pL + pw / 2, h - 5);
+    ctx.save(); ctx.translate(13, pT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "#334155";
+    ctx.fillText(opts.yTitle, 0, 0); ctx.restore();
+    if (right) {
+      ctx.save(); ctx.translate(w - 12, pT + ph / 2); ctx.rotate(Math.PI / 2);
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = right.color || "#334155";
+      ctx.fillText(right.title, 0, 0); ctx.restore();
+    }
+  }
+  function classifyFast(p) {
+    const M = MODEL_PARAMS, dt = 0.25, steps = 440;
+    const cp0 = M.C0 * M.c_perm0_frac, cf0 = M.C0 * (1.0 - M.c_perm0_frac);
+    let y = [cp0, cf0, M.M0, M.H0, M.Hd0, M.A0, M.xN0, M.P0, M.xF0, M.cum_cost0], iq = 1.0;
+    for (let i = 0; i < steps; i++) {
+      const r1 = evalRates(i * dt, y, p);
+      if (i === steps - 1) iq = r1.inequity;
+      const r2 = evalRates((i + 0.5) * dt, y.map((v, j) => v + 0.5 * dt * r1.d[j]), p);
+      y = y.map((v, j) => v + dt * r2.d[j]);
+    }
+    const H = y[3];
+    if (H > 2.95) return "E"; if (H > 2.70) return "D"; if (H > 2.45) return "C"; return iq <= 1.0 ? "A" : "B";
+  }
+  function drawMap() {
+    const pl = PLANES[curPlane], { ctx, w, h } = setup("cMap"); ctx.clearRect(0, 0, w, h);
+    const pL = 62, pR = 18, pT = 16, pB = 42, pw = w - pL - pR, ph = h - pT - pB, N = 26, cw = pw / N, ch = ph / N;
+    mapGeom = { pL, pT, pw, ph, w, h };
+    const t0 = performance.now(), counts = {}, tmp = { ...state }; REGS.forEach(r => counts[r.key] = 0);
+    for (let iy = 0; iy < N; iy++) {
+      tmp[pl.yK] = pl.yMin + (pl.yMax - pl.yMin) * (N - 1 - iy) / (N - 1);
+      for (let ix = 0; ix < N; ix++) {
+        tmp[pl.xK] = pl.xMin + (pl.xMax - pl.xMin) * ix / (N - 1);
+        const k = classifyFast(tmp); counts[k]++;
+        ctx.fillStyle = RMAP[k].color; ctx.fillRect(pL + ix * cw, pT + iy * ch, cw + 0.5, ch + 0.5);
+      }
+    }
+    // Crisp border frame
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.4; ctx.strokeRect(pL, pT, pw, ph);
+    // X & Y ticks and numeric labels
+    ctx.font = "10.5px system-ui,sans-serif";
+    for (let i = 0; i <= 4; i++) {
+      const f = i / 4;
+      const px = pL + pw * f, xv = pl.xMin + (pl.xMax - pl.xMin) * f;
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, pT + ph); ctx.lineTo(px, pT + ph + 5); ctx.stroke();
+      ctx.fillStyle = "#1e293b"; ctx.textAlign = "center"; ctx.textBaseline = "top";
+      ctx.fillText(xv.toFixed(2), px, pT + ph + 7);
+      const py = pT + ph * (1 - f), yv = pl.yMin + (pl.yMax - pl.yMin) * f;
+      ctx.beginPath(); ctx.moveTo(pL - 5, py); ctx.lineTo(pL, py); ctx.stroke();
+      ctx.textAlign = "right"; ctx.textBaseline = "middle";
+      ctx.fillText(yv.toFixed(2), pL - 7, py);
+    }
+    // Active point marker
+    const mx = pL + Math.max(0, Math.min(1, (state[pl.xK] - pl.xMin) / (pl.xMax - pl.xMin))) * pw;
+    const my = pT + (1 - Math.max(0, Math.min(1, (state[pl.yK] - pl.yMin) / (pl.yMax - pl.yMin)))) * ph;
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(mx, my, 6, 0, Math.PI * 2); ctx.stroke();
+    // Bold X & Y axis titles
+    ctx.fillStyle = "#334155"; ctx.font = "bold 11px system-ui,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillText(pl.xL, pL + pw / 2, h - 6);
+    ctx.save(); ctx.translate(14, pT + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(pl.yL, 0, 0); ctx.restore();
+    el("planeTitle").textContent = "2100年終点分類図：" + pl.title;
+    el("mapMeta").textContent = `計算 ${(performance.now() - t0).toFixed(0)} ms`;
+    el("mapLegend").innerHTML = REGS.map(r => `<div style="margin:6px 0;"><span class="dot" style="background:${r.color};"></span><strong>${r.label}</strong>: ${(counts[r.key] / (N * N) * 100).toFixed(1)}%</div>`).join("");
+  }
+  function pickMap(e) {
+    if (!mapGeom) return;
+    const c = el("cMap"), r = c.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const x = (e.clientX - r.left) * (mapGeom.w / r.width);
+    const y = (e.clientY - r.top) * (mapGeom.h / r.height);
+    const fx = Math.max(0, Math.min(1, (x - mapGeom.pL) / mapGeom.pw));
+    const fy = Math.max(0, Math.min(1, 1 - (y - mapGeom.pT) / mapGeom.ph));
+    const pl = PLANES[curPlane];
+    state[pl.xK] = +(pl.xMin + (pl.xMax - pl.xMin) * fx).toFixed(3);
+    state[pl.yK] = +(pl.yMin + (pl.yMax - pl.yMin) * fy).toFixed(3);
+    document.querySelectorAll("#presetBar .btn").forEach(b => b.classList.remove("btn-active"));
+    sync(); update();
+  }
+  function update() {
+    ["Cbam","Adapt","Crowd","Ch4","Tr","Eq","Macc","Ecs"].forEach(n => el("v" + n).textContent = parseFloat(el("s" + n).value).toFixed(n === "Macc" ? 1 : 2));
+    const data = simulateRK4(state, 110, 0.125, 4);
+    const end = data[data.length - 1], d50 = data.find(d => d.year === 2050);
+    const pk = Math.max(...data.map(d => d.H));
+    drawSeries("cTemp", data, [[d => d.H, "#dc2626"], [d => d.D, "#d97706"]], {
+      yMax: 4.0, fmtY: v => "+" + v.toFixed(1) + "℃", yTitle: "気温上昇 (℃) / 被害指数",
+      obsKey: "H", refLines: [[1.5, "#059669", "1.5℃"], [2.0, "#d97706", "2.0℃"]]
+    });
+    drawSeries("cPrice", data, [[d => d.P * 100, "#0284c7"], [d => d.pEff * 100, "#059669"], [d => d.xN * 260, "#7c3aed"]], {
+      yMax: 260, fmtY: v => "$" + Math.round(v), yTitle: "炭素価格 ($/tCO₂)",
+      rightAxis: { max: 100, fmt: v => Math.round(v) + "%", title: "協調カバー率 xN (%)", color: "#6d28d9" }
+    });
+    drawSeries("cCost", data, [[d => d.mitigGdp * 100, "#0f766e"], [d => d.adaptGdp * 100, "#d97706"], [d => d.trGdp * 100, "#2563eb"]], {
+      yMax: 3.2, fmtY: v => v.toFixed(1) + "%", yTitle: "世界GDP比 (%)"
+    });
+    drawSeries("cIneq", data, [[d => d.inequity, "#b91c1c"]], {
+      yMax: 2.4, fmtY: v => v.toFixed(1), yTitle: "南北負担格差指数",
+      refLines: [[1.0, "#059669", "均等 1.0"], [1.5, "#64748b", "反発閾値 1.5"]]
+    });
+    drawMap();
+    el("simStatus").innerHTML = `<strong>2100年 +${end.H.toFixed(2)}℃（ピーク +${pk.toFixed(2)}℃）</strong> ｜ 2050緩和 ${((d50.mitigGdp)*100).toFixed(2)}%GDP（${(d50.mitigGdp*d50.worldGdp).toFixed(2)}T$）・適応 ${(d50.adaptGdp*100).toFixed(2)}%GDP ｜ 2100価格 <strong>$${(end.P*100).toFixed(0)}/t</strong>（実効 $${(end.pEff*100).toFixed(0)}/t）｜ 2050不公平指数 <strong>${d50.inequity.toFixed(2)}</strong> ｜ 累積費用 <strong>${(75*(end.cumCost-data.find(d=>d.year===2025).cumCost)*100).toFixed(1)} %GDP・年</strong>`;
+  }
+  function sync() {
+    el("sCbam").value = state.cbam; el("sAdapt").value = state.adapt; el("sCrowd").value = state.crowd;
+    el("sCh4").value = state.ch4Push; el("sTr").value = state.transfer; el("sEq").value = state.eqBacklash;
+    el("sMacc").value = state.macc; el("sEcs").value = state.ecs;
+  }
+  el("presetBar").addEventListener("click", e => {
+    const b = e.target.closest("[data-preset]"); if (!b) return;
+    state = { ...PRESETS[b.dataset.preset] }; sync();
+    document.querySelectorAll("#presetBar .btn").forEach(x => x.classList.toggle("btn-active", x === b)); update();
+  });
+  el("planeBar").addEventListener("click", e => {
+    const b = e.target.closest("[data-plane]"); if (!b) return;
+    curPlane = b.dataset.plane;
+    document.querySelectorAll("#planeBar .btn").forEach(x => x.classList.toggle("btn-active", x === b)); drawMap();
+  });
+  el("cMap").addEventListener("pointerdown", e => { mapDragging = true; if (e.target.setPointerCapture) try { e.target.setPointerCapture(e.pointerId); } catch (_) {} pickMap(e); });
+  el("cMap").addEventListener("pointermove", e => { if (mapDragging) pickMap(e); });
+  window.addEventListener("pointerup", () => { mapDragging = false; });
+  window.addEventListener("pointercancel", () => { mapDragging = false; });
+  ["sCbam","sAdapt","sCrowd","sCh4","sTr","sEq","sMacc","sEcs"].forEach(id => el(id).addEventListener("input", () => {
+    state.cbam = +el("sCbam").value; state.adapt = +el("sAdapt").value; state.crowd = +el("sCrowd").value;
+    state.ch4Push = +el("sCh4").value; state.transfer = +el("sTr").value; state.eqBacklash = +el("sEq").value;
+    state.macc = +el("sMacc").value; state.ecs = +el("sEcs").value;
+    document.querySelectorAll("#presetBar .btn").forEach(x => x.classList.remove("btn-active")); update();
+  }));
+  window.addEventListener("resize", update);
+  sync(); update();
+})();
+</script>
+</body>
+</html>

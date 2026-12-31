@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this model, interactive simulator, or workshop kit, please cite it as below."
+title: "Climate Twin-Trap v3.2: Bilingual Two-Level Behavioral Game Theory x System Dynamics Climate Policy Simulator"
+version: 3.2.0
+date-released: 2026-12-31
+authors:
+  - alias: ssh0
+    name: ssh0
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - system-dynamics
+  - behavioral-game-theory
+  - climate-policy
+  - carbon-pricing
+  - cbam
+  - explorable-explanation
+repository-code: "https://github.com/ssh0/climate-dilemma-v3"
+url: "https://ssh0.github.io/climate-dilemma-v3/"

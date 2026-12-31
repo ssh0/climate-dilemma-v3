@@ -1,0 +1,1808 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xmile version="1.0" xmlns="http://docs.oasis-open.org/xmile/ns/XMILE/v1.0" xmlns:isee="http://iseesystems.com/XMILE" xmlns:simlin="https://simlin.com/XMILE/v1.0">
+    <header>
+        <name>Climate Two-Level BGT-SD v3.2 (dt=0.125)</name>
+        <vendor>Simlin</vendor>
+        <product version="0.1.0" lang="en">Simlin</product>
+    </header>
+    <sim_specs method="rk4" time_units="Year">
+        <start>0</start>
+        <stop>110</stop>
+        <dt>0.125</dt>
+    </sim_specs>
+    <model>
+        <variables>
+            <stock name="perm_carbon">
+                <eqn>467620355000.0</eqn>
+                <doc>@label ja 長期残留CO2プール
+@label en Permanent CO2 pool</doc>
+                <units>TonneCO2</units>
+                <inflow>perm_carbon_inflow</inflow>
+                <outflow>perm_carbon_outflow</outflow>
+            </stock>
+            <stock name="fast_carbon">
+                <eqn>124304144999.99997</eqn>
+                <doc>@label ja 短期循環CO2プール
+@label en Fast CO2 pool</doc>
+                <units>TonneCO2</units>
+                <inflow>fast_carbon_inflow</inflow>
+                <outflow>fast_carbon_outflow</outflow>
+            </stock>
+            <stock name="excess_methane_co2e">
+                <eqn>76144190000.0</eqn>
+                <doc>@label ja 大気中過剰CH4量(CO2e)
+@label en Excess CH4 (CO2e)</doc>
+                <units>TonneCO2e</units>
+                <inflow>methane_emissions</inflow>
+                <outflow>methane_decay</outflow>
+            </stock>
+            <stock name="warming_anomaly">
+                <eqn>0.5813556419346406</eqn>
+                <doc>@label ja 表層気温上昇(℃相当)
+@label en Surface warming anomaly</doc>
+                <units>Dimensionless</units>
+                <inflow>warming_increase</inflow>
+                <outflow>warming_decay</outflow>
+            </stock>
+            <stock name="deep_ocean_warming">
+                <eqn>0.2</eqn>
+                <doc>@label ja 深層海洋水温上昇(℃相当)
+@label en Deep ocean warming</doc>
+                <units>Dimensionless</units>
+                <inflow>deep_ocean_inflow</inflow>
+                <outflow>deep_ocean_outflow</outflow>
+            </stock>
+            <stock name="adaptation_shield">
+                <eqn>0.08</eqn>
+                <doc>@label ja 適応防災ストック
+@label en Adaptation shield</doc>
+                <units>Dimensionless</units>
+                <inflow>adaptation_build</inflow>
+                <outflow>adaptation_depreciation</outflow>
+            </stock>
+            <stock name="nation_coop">
+                <eqn>0.003298</eqn>
+                <doc>@label ja 国際協調(CO2価格カバー率)
+@label en Nation coop</doc>
+                <units>Dimensionless</units>
+                <inflow>nation_join_flow</inflow>
+                <outflow>nation_defect_flow</outflow>
+            </stock>
+            <stock name="carbon_price_norm">
+                <eqn>0.011301</eqn>
+                <doc>@label ja カバー対象炭素価格(1.0=$100/t)
+@label en Carbon price norm</doc>
+                <units>Dimensionless</units>
+                <inflow>price_increase_flow</inflow>
+                <outflow>price_decay_flow</outflow>
+            </stock>
+            <stock name="firm_green">
+                <eqn>0.00033</eqn>
+                <doc>@label ja 企業グリーン転換シェア
+@label en Firm green</doc>
+                <units>Dimensionless</units>
+                <inflow>firm_adopt_flow</inflow>
+                <outflow>firm_revert_flow</outflow>
+            </stock>
+            <stock name="cum_policy_cost_norm">
+                <eqn>0.0</eqn>
+                <doc>@label ja 累積政策費用ストック(75年正規化)
+@label en Cumulative cost norm</doc>
+                <units>Dimensionless</units>
+                <inflow>cum_cost_inflow</inflow>
+            </stock>
+            <flow name="perm_carbon_inflow">
+                <eqn>0.4413 * co2_emissions</eqn>
+                <doc>@label ja 長期CO2プール流入
+@label en Perm CO2 inflow</doc>
+                <units>TonneCO2/Year</units>
+            </flow>
+            <flow name="perm_carbon_outflow">
+                <eqn>perm_carbon / tau_perm_carbon</eqn>
+                <doc>@label ja 長期CO2プール減衰
+@label en Perm CO2 outflow</doc>
+                <units>TonneCO2/Year</units>
+            </flow>
+            <flow name="fast_carbon_inflow">
+                <eqn>0.5587 * co2_emissions</eqn>
+                <doc>@label ja 短期CO2プール流入
+@label en Fast CO2 inflow</doc>
+                <units>TonneCO2/Year</units>
+            </flow>
+            <flow name="fast_carbon_outflow">
+                <eqn>fast_carbon / tau_fast_carbon</eqn>
+                <doc>@label ja 短期CO2プール吸収
+@label en Fast CO2 outflow</doc>
+                <units>TonneCO2/Year</units>
+            </flow>
+            <flow name="methane_emissions">
+                <eqn>unabated_ch4 * (1 - ch4_abate_frac) * (1 - 0.0 * policy_phase)</eqn>
+                <doc>@label ja 年間CH4排出量(CO2e)
+@label en CH4 emissions</doc>
+                <units>TonneCO2e/Year</units>
+            </flow>
+            <flow name="methane_decay">
+                <eqn>excess_methane_co2e / ch4_lifetime_years</eqn>
+                <doc>@label ja CH4大気分解量(CO2e)
+@label en CH4 decay</doc>
+                <units>TonneCO2e/Year</units>
+            </flow>
+            <flow name="warming_increase">
+                <eqn>(equilibrium_warming + 0.42 * deep_ocean_warming) / warming_delay_years</eqn>
+                <doc>@label ja 表層昇温率
+@label en Surface warming increase</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="warming_decay">
+                <eqn>(1 + 0.42) * warming_anomaly / warming_delay_years</eqn>
+                <doc>@label ja 表層放熱・深層輸送率
+@label en Surface warming decay</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="deep_ocean_inflow">
+                <eqn>warming_anomaly / deep_ocean_delay_years</eqn>
+                <doc>@label ja 深層加熱率
+@label en Deep ocean inflow</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="deep_ocean_outflow">
+                <eqn>deep_ocean_warming / deep_ocean_delay_years</eqn>
+                <doc>@label ja 深層緩和率
+@label en Deep ocean outflow</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="adaptation_build">
+                <eqn>(adaptation_spend_gdp_share / adapt_capital_gdp_scale) * (1 - adaptation_shield)</eqn>
+                <doc>@label ja 適応投資整備率
+@label en Adaptation build</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="adaptation_depreciation">
+                <eqn>adaptation_shield * (1 + 0.25 * warming_anomaly) / adapt_life_years</eqn>
+                <doc>@label ja 適応設備損耗率
+@label en Adaptation depreciation</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="nation_join_flow">
+                <eqn>(china_ets_committed + (1 - china_ets_committed) * nation_target_prob) / nation_adjust_years + china_ets_rate * unpriced_pool_ratio</eqn>
+                <doc>@label ja 協調参加率
+@label en Nation join</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="nation_defect_flow">
+                <eqn>nation_coop / nation_adjust_years</eqn>
+                <doc>@label ja 協調離脱率
+@label en Nation defect</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="price_increase_flow">
+                <eqn>price_target_norm / price_adjust_years</eqn>
+                <doc>@label ja 炭素価格引上率
+@label en Price increase</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="price_decay_flow">
+                <eqn>carbon_price_norm / price_adjust_years + 1.6112786468990306 * (nation_expand_pos / (nation_adjust_years * (nation_coop + 0.008))) * price_exc_entrant</eqn>
+                <doc>@label ja 炭素価格減衰・参入希釈率
+@label en Price decay + dilution</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="firm_adopt_flow">
+                <eqn>firm_target_prob / firm_adjust_years</eqn>
+                <doc>@label ja 企業転換率
+@label en Firm adopt</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="firm_revert_flow">
+                <eqn>firm_green / firm_adjust_years</eqn>
+                <doc>@label ja 企業回帰率
+@label en Firm revert</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <flow name="cum_cost_inflow">
+                <eqn>(mitigation_cost_gdp_share + adaptation_spend_gdp_share) / cost_horizon_years</eqn>
+                <doc>@label ja 累積費用増加率
+@label en Cumulative cost inflow</doc>
+                <units>Dimensionless/Year</units>
+            </flow>
+            <aux name="cbam_strength">
+                <eqn>0.18</eqn>
+                <doc>@label ja CBAM強度(2025〜)
+@label en CBAM strength</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="adapt_propensity">
+                <eqn>1.25</eqn>
+                <doc>@label ja 適応偏重(2025〜)
+@label en Adapt propensity</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="crowding_out_weight">
+                <eqn>0.9</eqn>
+                <doc>@label ja 財源競合度(2025〜)
+@label en Crowding out</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="methane_policy_push">
+                <eqn>0.0</eqn>
+                <doc>@label ja メタン専用対策(2025〜)
+@label en CH4 policy push</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="climate_transfer_share">
+                <eqn>0.08</eqn>
+                <doc>@label ja 途上国資金還流率(2025〜)
+@label en Transfer share</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="equity_backlash_w">
+                <eqn>0.55</eqn>
+                <doc>@label ja 不公平反発係数
+@label en Equity backlash</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="hard_abate_cost">
+                <eqn>6.499999999999996</eqn>
+                <doc>@label ja 難削減コスト曲率
+@label en Hard abate cost</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="ecs_co2">
+                <eqn>3.026129218257301</eqn>
+                <doc>@label ja CO2平衡気候感度(℃/倍増)
+@label en CO2 ECS</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="preindustrial_carbon">
+                <eqn>2163489408000.0005</eqn>
+                <doc>@label ja 産業革命前CO2量
+@label en Pre-industrial CO2</doc>
+                <units>TonneCO2</units>
+            </aux>
+            <aux name="tau_perm_carbon">
+                <eqn>780.0</eqn>
+                <doc>@label ja 長期CO2プール寿命
+@label en Perm CO2 tau</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="tau_fast_carbon">
+                <eqn>6.181034526955323</eqn>
+                <doc>@label ja 短期CO2プール寿命
+@label en Fast CO2 tau</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="ch4_lifetime_years">
+                <eqn>10.879165682002181</eqn>
+                <doc>@label ja CH4大気寿命
+@label en CH4 lifetime</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="ref_ch4_co2e">
+                <eqn>92643135750.0</eqn>
+                <doc>@label ja CH4参照過剰量(2024)
+@label en Ref CH4</doc>
+                <units>TonneCO2e</units>
+            </aux>
+            <aux name="ref_n2o_em">
+                <eqn>2935778600.0</eqn>
+                <doc>@label ja N2O参照排出量(2024)
+@label en Ref N2O</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="ref_co2_1990">
+                <eqn>28561210000.0</eqn>
+                <doc>@label ja 1990CO2排出基準
+@label en Ref CO2 1990</doc>
+                <units>TonneCO2/Year</units>
+            </aux>
+            <aux name="warming_delay_years">
+                <eqn>4.5</eqn>
+                <doc>@label ja 表層海洋熱応答時定数
+@label en Surface ocean tau</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="deep_ocean_delay_years">
+                <eqn>145.0</eqn>
+                <doc>@label ja 深層海洋熱応答時定数
+@label en Deep ocean tau</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="aer_desulf_years">
+                <eqn>28.0</eqn>
+                <doc>@label ja 脱硫クリーン化半減年
+@label en Aerosol desulf half-year</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="tipping_carbon">
+                <eqn>1500000000000.0</eqn>
+                <doc>@label ja ティッピング閾値
+@label en Tipping carbon</doc>
+                <units>TonneCO2</units>
+            </aux>
+            <aux name="tipping_scale_carbon">
+                <eqn>600000000000.0</eqn>
+                <doc>@label ja ティッピング尺度
+@label en Tipping scale</doc>
+                <units>TonneCO2</units>
+            </aux>
+            <aux name="co2_intensity_1990">
+                <eqn>779060550.92738</eqn>
+                <doc>@label ja 1990CO2原単位(×$1T)
+@label en CO2 intensity 1990</doc>
+                <units>TonneCO2/Year</units>
+            </aux>
+            <aux name="co2_aeei_horizon">
+                <eqn>177.67999263506556</eqn>
+                <doc>@label ja CO2省エネ改善時定数
+@label en CO2 AEEI horizon</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="base_ch4_1990">
+                <eqn>7150480347.232189</eqn>
+                <doc>@label ja 1990無対策CH4
+@label en Base CH4 1990</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="ch4_gdp_slope">
+                <eqn>39633161.70988405</eqn>
+                <doc>@label ja CH4需要GDP傾き
+@label en CH4 GDP slope</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="base_n2o_1990">
+                <eqn>2246440013.357214</eqn>
+                <doc>@label ja 1990無対策N2O
+@label en Base N2O 1990</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="n2o_gdp_slope">
+                <eqn>13150730.119832492</eqn>
+                <doc>@label ja N2O需要GDP傾き
+@label en N2O GDP slope</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="gdp_lin_yr">
+                <eqn>21.78827340973334</eqn>
+                <doc>@label ja GDP初期勢い年数
+@label en GDP linear term</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="gdp_half_yr">
+                <eqn>70.17000913144017</eqn>
+                <doc>@label ja GDP成長半飽和年
+@label en GDP half year</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="s_gdp_half_yr">
+                <eqn>32.10773422571912</eqn>
+                <doc>@label ja サウス比率半飽和年
+@label en South half year</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="gt_price_to_tusd">
+                <eqn>1e-10</eqn>
+                <doc>@label ja CO2×$100/t→$T換算
+@label en CO2 to $T</doc>
+                <units>Year/TonneCO2</units>
+            </aux>
+            <aux name="gt_ch4_to_tusd">
+                <eqn>1e-10</eqn>
+                <doc>@label ja 非CO2×$100/t→$T換算
+@label en NonCO2 to $T</doc>
+                <units>Year/TonneCO2e</units>
+            </aux>
+            <aux name="policy_start_year">
+                <eqn>35.0</eqn>
+                <doc>@label ja 施策開始(2025)
+@label en Policy start</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="policy_ramp_years">
+                <eqn>2.0</eqn>
+                <doc>@label ja 施策移行年数
+@label en Policy ramp</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="adapt_capital_gdp_scale">
+                <eqn>0.032</eqn>
+                <doc>@label ja 適応資本化尺度(年)
+@label en Adapt capital scale</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="adapt_life_years">
+                <eqn>26.0</eqn>
+                <doc>@label ja 適応設備耐用年数
+@label en Adapt lifetime</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="cost_horizon_years">
+                <eqn>75.0</eqn>
+                <doc>@label ja 累積費用正規化期間
+@label en Cost horizon</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="price_adjust_years">
+                <eqn>2.5</eqn>
+                <doc>@label ja 価格調整年数
+@label en Price adjust years</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="nation_adjust_years">
+                <eqn>4.5</eqn>
+                <doc>@label ja 国家調整年数
+@label en Nation adjust</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="firm_adjust_years">
+                <eqn>6.0</eqn>
+                <doc>@label ja 企業調整年数
+@label en Firm adjust</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="china_ets_start_year">
+                <eqn>30.0</eqn>
+                <doc>@label ja 中国ETS開始(2020)
+@label en China ETS start</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="china_ets_rollout_years">
+                <eqn>1.5</eqn>
+                <doc>@label ja 中国ETS期間
+@label en China ETS dur</doc>
+                <units>Year</units>
+            </aux>
+            <aux name="excess_carbon">
+                <eqn>perm_carbon + fast_carbon</eqn>
+                <doc>@label ja 大気中過剰CO2量
+@label en Excess CO2</doc>
+                <units>TonneCO2</units>
+            </aux>
+            <aux name="policy_phase_raw">
+                <eqn>IF time &lt;= policy_start_year THEN 0 ELSE (time - policy_start_year) / policy_ramp_years</eqn>
+                <doc>@label ja 施策移行(未飽和)
+@label en Phase raw</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="policy_phase">
+                <eqn>IF policy_phase_raw &gt;= 1 THEN 1 ELSE policy_phase_raw</eqn>
+                <doc>@label ja 施策移行フェーズ
+@label en Policy phase</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="cbam_eff">
+                <eqn>0.18 + policy_phase * (cbam_strength - 0.18)</eqn>
+                <doc>@label ja 実効CBAM強度
+@label en CBAM eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="adapt_propensity_eff">
+                <eqn>1.25 + policy_phase * (adapt_propensity - 1.25)</eqn>
+                <doc>@label ja 実効適応偏重
+@label en Adapt eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="crowd_eff">
+                <eqn>0.9 + policy_phase * (crowding_out_weight - 0.9)</eqn>
+                <doc>@label ja 実効財源競合
+@label en Crowd eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="ch4_push_eff">
+                <eqn>0.0 + policy_phase * (methane_policy_push - 0.0)</eqn>
+                <doc>@label ja 実効CH4対策
+@label en CH4 push eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="transfer_eff">
+                <eqn>0.08 + policy_phase * (climate_transfer_share - 0.08)</eqn>
+                <doc>@label ja 実効資金還流率
+@label en Transfer eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="world_gdp_tusd">
+                <eqn>35.29409994044554 + 210.0 * (time * (time + gdp_lin_yr)) / (time * (time + gdp_lin_yr) + gdp_half_yr * gdp_half_yr)</eqn>
+                <doc>@label ja 世界実質GDP($T)
+@label en World GDP</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="south_gdp_share">
+                <eqn>0.1898620176755361 + 0.38 * time * time / (time * time + s_gdp_half_yr * s_gdp_half_yr)</eqn>
+                <doc>@label ja サウスGDP比率
+@label en South GDP share</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="china_u_raw">
+                <eqn>IF time &lt;= china_ets_start_year THEN 0 ELSE (time - china_ets_start_year) / china_ets_rollout_years</eqn>
+                <doc>@label ja 中国ETS進行(未飽和)
+@label en China u raw</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="china_u">
+                <eqn>IF china_u_raw &gt;= 1 THEN 1 ELSE china_u_raw</eqn>
+                <doc>@label ja 中国ETS進行
+@label en China u</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="china_ets_committed">
+                <eqn>IF china_u &lt;= 0.5 THEN 0.13579982 * 2 * china_u * china_u ELSE 0.13579982 * (1 - 2 * (1 - china_u) * (1 - china_u))</eqn>
+                <doc>@label ja 中国ETS確定率
+@label en China committed</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="china_ets_rate">
+                <eqn>0.13579982 * (IF china_u &lt;= 0.5 THEN 4 * china_u ELSE 4 * (1 - china_u)) / china_ets_rollout_years</eqn>
+                <doc>@label ja 中国ETS加入レート
+@label en China rate</doc>
+                <units>Dimensionless/Year</units>
+            </aux>
+            <aux name="unpriced_pool_ratio">
+                <eqn>IF 1 - nation_coop &gt;= 0 THEN (1 - nation_coop) / (1 - china_ets_committed) ELSE 0</eqn>
+                <doc>@label ja 未カバープール比率
+@label en Unpriced pool</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="cbam_upgrade_raw">
+                <eqn>IF cbam_eff &lt;= 0.18 THEN 0 ELSE (cbam_eff - 0.18) / 0.82</eqn>
+                <doc>@label ja クラブ連動比(未飽和)
+@label en CBAM upg raw</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="cbam_upgrade">
+                <eqn>IF cbam_upgrade_raw &gt;= 1 THEN 1 ELSE cbam_upgrade_raw</eqn>
+                <doc>@label ja クラブ連動比
+@label en CBAM upg</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="china_bite_eff">
+                <eqn>0.74 + 1.0 * (1 - 0.74) * cbam_upgrade</eqn>
+                <doc>@label ja 中国ETS実効強度
+@label en China bite eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="nation_coop_eff">
+                <eqn>IF nation_coop - (1 - china_bite_eff) * china_ets_committed &gt;= 0 THEN nation_coop - (1 - china_bite_eff) * china_ets_committed ELSE 0</eqn>
+                <doc>@label ja 実効協調率
+@label en Nation eff</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="carbon_price_pos">
+                <eqn>IF carbon_price_norm &gt;= 0 THEN carbon_price_norm ELSE 0</eqn>
+                <doc>@label ja 炭素価格(非負)
+@label en Price pos</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="effective_carbon_price_norm">
+                <eqn>nation_coop_eff * carbon_price_pos</eqn>
+                <doc>@label ja 世界平均実効炭素価格($100/t)
+@label en Effective carbon price</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="effective_price_signal">
+                <eqn>effective_carbon_price_norm / (effective_carbon_price_norm + 0.075)</eqn>
+                <doc>@label ja 実効価格シグナル
+@label en Effective price signal</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="unabated_co2">
+                <eqn>world_gdp_tusd * co2_intensity_1990 / ((1 + time / co2_aeei_horizon) * (1 + time / co2_aeei_horizon))</eqn>
+                <doc>@label ja 無対策CO2排出(Kaya)
+@label en Unabated CO2</doc>
+                <units>TonneCO2/Year</units>
+            </aux>
+            <aux name="unabated_ch4">
+                <eqn>base_ch4_1990 + ch4_gdp_slope * (world_gdp_tusd - 35.29409994044554)</eqn>
+                <doc>@label ja 無対策CH4排出(GDP連動)
+@label en Unabated CH4</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="unabated_n2o">
+                <eqn>base_n2o_1990 + n2o_gdp_slope * (world_gdp_tusd - 35.29409994044554)</eqn>
+                <doc>@label ja 無対策N2O排出(GDP連動)
+@label en Unabated N2O</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="leak_unshielded">
+                <eqn>IF 1 - 0.65 * (0.18 + 1.0 * (cbam_eff - 0.18)) &gt;= 0.12 THEN 1 - 0.65 * (0.18 + 1.0 * (cbam_eff - 0.18)) ELSE 0.12</eqn>
+                <doc>@label ja 未遮蔽リーケージ係数
+@label en Leak unshielded</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="co2_abate_frac">
+                <eqn>0.95 * (0.42 * effective_price_signal + 0.58 * firm_green)</eqn>
+                <doc>@label ja CO2削減率
+@label en CO2 abate frac</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="co2_emissions">
+                <eqn>unabated_co2 * (1 - co2_abate_frac + 0.18 * nation_coop_eff * (1 - nation_coop_eff) * leak_unshielded) * (1 - 0.0 * policy_phase)</eqn>
+                <doc>@label ja 年間CO2排出量
+@label en CO2 emissions</doc>
+                <units>TonneCO2/Year</units>
+            </aux>
+            <aux name="ch4_abate_frac">
+                <eqn>0.5 * (0.15 * effective_price_signal + 0.85 * ch4_push_eff * nation_coop_eff)</eqn>
+                <doc>@label ja CH4削減率
+@label en CH4 abate frac</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="n2o_abate_frac">
+                <eqn>0.32 * (0.15 * effective_price_signal + 0.85 * ch4_push_eff * nation_coop_eff)</eqn>
+                <doc>@label ja N2O削減率(農業分離)
+@label en N2O abate frac</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="n2o_emissions">
+                <eqn>unabated_n2o * (1 - n2o_abate_frac) * (1 - 0.0 * policy_phase)</eqn>
+                <doc>@label ja 年間N2O排出量(CO2e)
+@label en N2O emissions</doc>
+                <units>TonneCO2e/Year</units>
+            </aux>
+            <aux name="tipping_excess">
+                <eqn>IF excess_carbon &gt; tipping_carbon THEN (excess_carbon - tipping_carbon) / tipping_scale_carbon ELSE 0</eqn>
+                <doc>@label ja ティッピング超過
+@label en Tipping excess</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="equilibrium_warming">
+                <eqn>ecs_co2 * (3 * excess_carbon / (2 * preindustrial_carbon + excess_carbon) + 0.145 * (excess_methane_co2e / ref_ch4_co2e) + 0.057 * (n2o_emissions / ref_n2o_em) - 0.24 * (co2_emissions / ref_co2_1990) / (1 + time * time / (aer_desulf_years * aer_desulf_years))) + 0.12 * tipping_excess / (1 + tipping_excess)</eqn>
+                <doc>@label ja 平衡気温上昇(エアロゾル込)
+@label en Eq warming</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="excess_warming">
+                <eqn>IF warming_anomaly &gt; 0.55 THEN warming_anomaly - 0.55 ELSE 0</eqn>
+                <doc>@label ja 参照点超過昇温
+@label en Excess warming</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="felt_damage">
+                <eqn>excess_warming * (1 - 0.76 * adaptation_shield)</eqn>
+                <doc>@label ja 体感被害指数
+@label en Felt damage</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="urgency">
+                <eqn>felt_damage / (felt_damage + 0.3)</eqn>
+                <doc>@label ja 政治的危機感
+@label en Urgency</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="mitigation_cost_gdp_share">
+                <eqn>(gt_price_to_tusd * unabated_co2 * co2_abate_frac * 1.65 * (0.15 + 0.85 * co2_abate_frac * co2_abate_frac) + gt_ch4_to_tusd * (unabated_ch4 * ch4_abate_frac * 0.35 * (0.20 + 0.80 * ch4_abate_frac) + unabated_n2o * n2o_abate_frac * 0.45 * (0.20 + 0.80 * n2o_abate_frac))) / world_gdp_tusd</eqn>
+                <doc>@label ja 緩和実施費用(GDP比)
+@label en Mitigation cost GDP</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="adaptation_spend_gdp_share">
+                <eqn>0.00025 + 0.00095 * adapt_propensity_eff * excess_warming * (1 - 0.50 * adaptation_shield)</eqn>
+                <doc>@label ja 適応投資額(GDP比)
+@label en Adapt spend GDP</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="cbam_border_gdp_share">
+                <eqn>0.004 * cbam_eff * nation_coop * (1 - nation_coop) * (0.35 + carbon_price_pos)</eqn>
+                <doc>@label ja CBAM輸出負担(GDP比)
+@label en CBAM border GDP</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="climate_transfer_gdp_share">
+                <eqn>transfer_eff * (0.25 * (gt_price_to_tusd * co2_emissions * effective_carbon_price_norm / world_gdp_tusd) + cbam_border_gdp_share)</eqn>
+                <doc>@label ja 途上国資金移転(GDP比)
+@label en Transfer GDP</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="south_int_raw">
+                <eqn>(0.45 * mitigation_cost_gdp_share + 0.72 * adaptation_spend_gdp_share + cbam_border_gdp_share - climate_transfer_gdp_share) / south_gdp_share + 0.03375 * felt_damage</eqn>
+                <doc>@label ja サウス負担強度(未飽和)
+@label en South int raw</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="north_int_raw">
+                <eqn>(0.55 * mitigation_cost_gdp_share + 0.28 * adaptation_spend_gdp_share - cbam_border_gdp_share + climate_transfer_gdp_share) / (1 - south_gdp_share) + 0.017499999999999998 * felt_damage</eqn>
+                <doc>@label ja ノース負担強度(未飽和)
+@label en North int raw</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="south_int_pos">
+                <eqn>IF south_int_raw &gt;= 0 THEN south_int_raw ELSE 0</eqn>
+                <doc>@label ja サウス負担強度
+@label en South intensity</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="north_int_pos">
+                <eqn>IF north_int_raw &gt;= 0.005 THEN north_int_raw ELSE 0.005</eqn>
+                <doc>@label ja ノース負担強度
+@label en North intensity</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="inequity_burden_index">
+                <eqn>south_int_pos / north_int_pos</eqn>
+                <doc>@label ja 南北負担格差指数
+@label en Inequity index</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="excess_inequity">
+                <eqn>IF inequity_burden_index &gt; 1.5 THEN inequity_burden_index - 1.5 ELSE 0</eqn>
+                <doc>@label ja 超過不公平指数
+@label en Excess inequity</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="policy_budget_factor">
+                <eqn>IF 1 - 0.90 * 1.0 * crowd_eff * adaptation_shield &gt;= 0.10 THEN 1 - 0.90 * 1.0 * crowd_eff * adaptation_shield ELSE 0.10</eqn>
+                <doc>@label ja 緩和規制実行余力
+@label en Budget factor</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="nation_scaled_payoff">
+                <eqn>5.0 * (3.776595694867082 * urgency + ((0.18 + 1.0 * (cbam_eff - 0.18)) - 1.65 * leak_unshielded) * nation_coop + 1.45 * (firm_green - 0.42) - (1.1186518030585773 + 1.15 * 1.0 * crowd_eff * adaptation_shield + 1.0 * equity_backlash_w * excess_inequity))</eqn>
+                <doc>@label ja 国家感度加重利得
+@label en Nation scaled</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="nation_target_prob">
+                <eqn>IF nation_scaled_payoff &gt;= 0 THEN 1 - 1 / (2 * (1 + nation_scaled_payoff + nation_scaled_payoff * nation_scaled_payoff)) ELSE 1 / (2 * (1 - nation_scaled_payoff + nation_scaled_payoff * nation_scaled_payoff))</eqn>
+                <doc>@label ja 国家目標協調率
+@label en Nation target</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="firm_scaled_payoff">
+                <eqn>5.0 * (1.95572703246966 * effective_price_signal * policy_budget_factor + 1.75 * (firm_green - 0.34) - hard_abate_cost * firm_green * firm_green + 0.52 * urgency - 0.4828532970782961 - 1.95 * (0.18 + firm_green) * (1 - nation_coop_eff) * leak_unshielded)</eqn>
+                <doc>@label ja 企業感度加重利得
+@label en Firm scaled</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="firm_target_prob">
+                <eqn>IF firm_scaled_payoff &gt;= 0 THEN 1 - 1 / (2 * (1 + firm_scaled_payoff + firm_scaled_payoff * firm_scaled_payoff)) ELSE 1 / (2 * (1 - firm_scaled_payoff + firm_scaled_payoff * firm_scaled_payoff))</eqn>
+                <doc>@label ja 企業目標転換率
+@label en Firm target</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="price_scaled">
+                <eqn>3.0 * (0.3 * urgency + 0.95 * (0.18 + 1.0 * (cbam_eff - 0.18)) + 1.2 * firm_green - 1.0499999999999998 - 0.35 * 1.0 * crowd_eff * adaptation_shield)</eqn>
+                <doc>@label ja 価格感度加重
+@label en Price scaled</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="price_target_norm">
+                <eqn>(0.034999999999999996 * 0.5199999999999999 + nation_coop * (0.01 + 2.49 * (IF price_scaled &gt;= 0 THEN 1 - 1 / (2 * (1 + price_scaled + price_scaled * price_scaled)) ELSE 1 / (2 * (1 - price_scaled + price_scaled * price_scaled))))) / (nation_coop + 0.034999999999999996)</eqn>
+                <doc>@label ja 目標炭素価格(先駆→広域)
+@label en Target price norm</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="nation_expand_pos">
+                <eqn>IF nation_join_flow &gt;= nation_defect_flow THEN (nation_join_flow - nation_defect_flow) * nation_adjust_years ELSE 0</eqn>
+                <doc>@label ja カバー率拡大(無次元)
+@label en Coverage expansion norm</doc>
+                <units>Dimensionless</units>
+            </aux>
+            <aux name="price_exc_entrant">
+                <eqn>IF carbon_price_pos &gt; 0.05 THEN carbon_price_pos - 0.05 ELSE 0</eqn>
+                <doc>@label ja 参入価格超過幅
+@label en Price above entrant</doc>
+                <units>Dimensionless</units>
+            </aux>
+        </variables>
+        <views>
+            <view isee:show_pages="false" page_width="800" page_height="600" type="stock_flow" zoom="100">
+                <stock name="adaptation\nshield" x="857.5108793737594" y="488.92369528900804" label_side="top"></stock>
+                <flow name="adaptation\nbuild" x="785.0108793737594" y="488.92369528900804" label_side="bottom">
+                    <pts>
+                        <pt x="735.0108793737594" y="488.92369528900804"></pt>
+                        <pt x="835.0108793737594" y="488.92369528900804"></pt>
+                    </pts>
+                </flow>
+                <flow name="adaptation\ndepreciation" x="930.0108793737594" y="488.92369528900804" label_side="bottom">
+                    <pts>
+                        <pt x="880.0108793737594" y="488.92369528900804"></pt>
+                        <pt x="980.0108793737594" y="488.92369528900804"></pt>
+                    </pts>
+                </flow>
+                <stock name="carbon\nprice_norm" x="385.6741421090704" y="588.3263568532824" label_side="top"></stock>
+                <flow name="price\nincrease_flow" x="313.1741421090704" y="588.3263568532824" label_side="bottom">
+                    <pts>
+                        <pt x="263.1741421090704" y="588.3263568532824"></pt>
+                        <pt x="363.1741421090704" y="588.3263568532824"></pt>
+                    </pts>
+                </flow>
+                <flow name="price\ndecay_flow" x="458.1741421090704" y="588.3263568532824" label_side="bottom">
+                    <pts>
+                        <pt x="408.1741421090704" y="588.3263568532824"></pt>
+                        <pt x="508.1741421090704" y="588.3263568532824"></pt>
+                    </pts>
+                </flow>
+                <stock name="deep_ocean\nwarming" x="691.0100601547638" y="1428.9169089018476" label_side="top"></stock>
+                <flow name="deep_ocean\ninflow" x="618.5100601547638" y="1428.9169089018476" label_side="top">
+                    <pts>
+                        <pt x="568.5100601547638" y="1428.9169089018476"></pt>
+                        <pt x="668.5100601547638" y="1428.9169089018476"></pt>
+                    </pts>
+                </flow>
+                <flow name="deep_ocean\noutflow" x="763.5100601547637" y="1428.9169089018476" label_side="bottom">
+                    <pts>
+                        <pt x="713.5100601547637" y="1428.9169089018476"></pt>
+                        <pt x="813.5100601547637" y="1428.9169089018476"></pt>
+                    </pts>
+                </flow>
+                <stock name="excess\nmethane_co2e" x="1567.1299247895709" y="516.8499176460481" label_side="top"></stock>
+                <flow name="methane\nemissions" x="1494.6299247895709" y="516.8499176460481" label_side="top">
+                    <pts>
+                        <pt x="1444.6299247895709" y="516.8499176460481"></pt>
+                        <pt x="1544.6299247895709" y="516.8499176460481"></pt>
+                    </pts>
+                </flow>
+                <flow name="methane\ndecay" x="1639.6299247895709" y="516.8499176460481" label_side="bottom">
+                    <pts>
+                        <pt x="1589.6299247895709" y="516.8499176460481"></pt>
+                        <pt x="1689.6299247895709" y="516.8499176460481"></pt>
+                    </pts>
+                </flow>
+                <stock name="fast\ncarbon" x="1547.6444764934577" y="1506.988070095928" label_side="bottom"></stock>
+                <flow name="fast_carbon\ninflow" x="1475.1444764934577" y="1506.988070095928" label_side="bottom">
+                    <pts>
+                        <pt x="1425.1444764934577" y="1506.988070095928"></pt>
+                        <pt x="1525.1444764934577" y="1506.988070095928"></pt>
+                    </pts>
+                </flow>
+                <flow name="fast_carbon\noutflow" x="1620.1444764934577" y="1506.988070095928" label_side="bottom">
+                    <pts>
+                        <pt x="1570.1444764934577" y="1506.988070095928"></pt>
+                        <pt x="1670.1444764934577" y="1506.988070095928"></pt>
+                    </pts>
+                </flow>
+                <stock name="firm\ngreen" x="1342.8304188651523" y="570.6842776178182" label_side="top"></stock>
+                <flow name="firm\nadopt_flow" x="1270.3304188651523" y="570.6842776178182" label_side="bottom">
+                    <pts>
+                        <pt x="1220.3304188651523" y="570.6842776178182"></pt>
+                        <pt x="1320.3304188651523" y="570.6842776178182"></pt>
+                    </pts>
+                </flow>
+                <flow name="firm_revert\nflow" x="1415.3304188651523" y="570.6842776178182" label_side="bottom">
+                    <pts>
+                        <pt x="1365.3304188651523" y="570.6842776178182"></pt>
+                        <pt x="1465.3304188651523" y="570.6842776178182"></pt>
+                    </pts>
+                </flow>
+                <stock name="nation\ncoop" x="598.5068793899416" y="778.9067241355339" label_side="bottom"></stock>
+                <flow name="nation\njoin_flow" x="526.0068793899416" y="778.9067241355339" label_side="top">
+                    <pts>
+                        <pt x="476.00687938994156" y="778.9067241355339"></pt>
+                        <pt x="576.0068793899416" y="778.9067241355339"></pt>
+                    </pts>
+                </flow>
+                <flow name="nation\ndefect_flow" x="671.0068793899416" y="778.9067241355339" label_side="bottom">
+                    <pts>
+                        <pt x="621.0068793899416" y="778.9067241355339"></pt>
+                        <pt x="721.0068793899416" y="778.9067241355339"></pt>
+                    </pts>
+                </flow>
+                <stock name="perm\ncarbon" x="1672.3765550946227" y="1294.7549989967451" label_side="bottom"></stock>
+                <flow name="perm_carbon\ninflow" x="1599.8765550946227" y="1294.7549989967451" label_side="top">
+                    <pts>
+                        <pt x="1549.8765550946227" y="1294.7549989967451"></pt>
+                        <pt x="1649.8765550946227" y="1294.7549989967451"></pt>
+                    </pts>
+                </flow>
+                <flow name="perm_carbon\noutflow" x="1744.8765550946227" y="1294.7549989967451" label_side="bottom">
+                    <pts>
+                        <pt x="1694.8765550946227" y="1294.7549989967451"></pt>
+                        <pt x="1794.8765550946227" y="1294.7549989967451"></pt>
+                    </pts>
+                </flow>
+                <stock name="warming\nanomaly" x="857.7853260161438" y="1178.836238018794" label_side="bottom"></stock>
+                <flow name="warming\nincrease" x="785.2853260161438" y="1178.836238018794" label_side="top">
+                    <pts>
+                        <pt x="735.2853260161438" y="1178.836238018794"></pt>
+                        <pt x="835.2853260161438" y="1178.836238018794"></pt>
+                    </pts>
+                </flow>
+                <flow name="warming\ndecay" x="930.2853260161438" y="1178.836238018794" label_side="bottom">
+                    <pts>
+                        <pt x="880.2853260161438" y="1178.836238018794"></pt>
+                        <pt x="980.2853260161438" y="1178.836238018794"></pt>
+                    </pts>
+                </flow>
+                <stock name="cum_policy\ncost_norm" x="1507.9019608679605" y="723.8554854397696" label_side="bottom"></stock>
+                <flow name="cum_cost\ninflow" x="1435.4019608679605" y="723.8554854397696" label_side="top">
+                    <pts>
+                        <pt x="1385.4019608679605" y="723.8554854397696"></pt>
+                        <pt x="1485.4019608679605" y="723.8554854397696"></pt>
+                    </pts>
+                </flow>
+                <aux name="cbam\nstrength" x="822.7404876010621" y="788.0041584163667" label_side="left"></aux>
+                <aux name="adapt\npropensity" x="800.3351543804778" y="375.6854891159006" label_side="right"></aux>
+                <aux name="crowding\nout_weight" x="1036.7606763452359" y="231.78587892667935" label_side="right"></aux>
+                <aux name="methane\npolicy_push" x="1344.9525226030046" y="608.2022939399934" label_side="bottom"></aux>
+                <aux name="climate\ntransfer_share" x="1019.5418779394469" y="1021.1271802918807" label_side="bottom"></aux>
+                <aux name="equity\nbacklash_w" x="1165.3549885084103" y="525.5025110425914" label_side="right"></aux>
+                <aux name="hard\nabate_cost" x="1215.2241941890452" y="385.2041951905598" label_side="right"></aux>
+                <aux name="ecs\nco2" x="1119.1671472223802" y="1240.9934207193962" label_side="bottom"></aux>
+                <aux name="preindustrial\ncarbon" x="1205.3195521724747" y="1254.7265785046807" label_side="bottom"></aux>
+                <aux name="tau_perm\ncarbon" x="1870.5744744870426" y="1233.2496974045987" label_side="bottom"></aux>
+                <aux name="tau_fast\ncarbon" x="1676.4600876461132" y="1408.2117982657405" label_side="right"></aux>
+                <aux name="ch4_lifetime\nyears" x="1738.894600679353" y="393.69186701893176" label_side="right"></aux>
+                <aux name="ref_ch4\nco2e" x="1118.5533249433227" y="1123.0241718565142" label_side="bottom"></aux>
+                <aux name="ref\nn2o_em" x="1174.1271322989696" y="1160.0810354138919" label_side="bottom"></aux>
+                <aux name="ref_co2\n1990" x="1187.6128305053144" y="1338.503354016888" label_side="bottom"></aux>
+                <aux name="warming\ndelay_years" x="857.7853260161438" y="1118.836238018794" label_side="right"></aux>
+                <aux name="deep_ocean\ndelay_years" x="579.9106475771807" y="1459.4169089018476" label_side="bottom"></aux>
+                <aux name="aer_desulf\nyears" x="1449.3766182949594" y="1234.196818090982" label_side="bottom"></aux>
+                <aux name="tipping\ncarbon" x="1240.4785327796299" y="1611.5553037643945" label_side="bottom"></aux>
+                <aux name="tipping\nscale_carbon" x="1198.9973489373492" y="1544.854780721805" label_side="bottom"></aux>
+                <aux name="co2_intensity\n1990" x="1511.5191997667025" y="1077.0327994809745" label_side="left"></aux>
+                <aux name="co2_aeei\nhorizon" x="1563.1420399892554" y="1071.2451632571206" label_side="bottom"></aux>
+                <aux name="base\nch4_1990" x="1754.4935571437318" y="617.5939703181313" label_side="right"></aux>
+                <aux name="ch4_gdp\nslope" x="1734.1424010252476" y="563.7869765409296" label_side="right"></aux>
+                <aux name="base\nn2o_1990" x="1734.6200054033952" y="935.4342869329067" label_side="right"></aux>
+                <aux name="n2o_gdp\nslope" x="1707.9591979918741" y="986.966856384515" label_side="bottom"></aux>
+                <aux name="gdp\nlin_yr" x="1620.8637238342944" y="843.7063081197704" label_side="bottom"></aux>
+                <aux name="gdp\nhalf_yr" x="1611.3407373871878" y="972.5680418895191" label_side="bottom"></aux>
+                <aux name="s_gdp\nhalf_yr" x="766.7418996833352" y="676.637075723552" label_side="right"></aux>
+                <aux name="gt_price\nto_tusd" x="1307.8047775047062" y="864.6868237686613" label_side="bottom"></aux>
+                <aux name="gt_ch4\nto_tusd" x="1494.8619698644884" y="805.5971396771039" label_side="bottom"></aux>
+                <aux name="policy\nstart_year" x="979.7618687759253" y="50" label_side="right"></aux>
+                <aux name="policy\nramp_years" x="902.2931725688843" y="63.21036428269741" label_side="left"></aux>
+                <aux name="adapt_capital\ngdp_scale" x="700.4664011010668" y="333.76361102261626" label_side="right"></aux>
+                <aux name="adapt_life\nyears" x="863.3382583157924" y="327.9617492919022" label_side="right"></aux>
+                <aux name="cost_horizon\nyears" x="1657.9740969397135" y="740.3116356539343" label_side="bottom"></aux>
+                <aux name="price_adjust\nyears" x="396.5170014830157" y="501.77778287793495" label_side="right"></aux>
+                <aux name="nation\nadjust_years" x="463.380896564197" y="725.946052531188" label_side="left"></aux>
+                <aux name="firm_adjust\nyears" x="1350.8695264209973" y="451.8689073811" label_side="right"></aux>
+                <aux name="china_ets\nstart_year" x="50" y="1069.6931812619098" label_side="bottom"></aux>
+                <aux name="china_ets\nrollout_years" x="205.78767313665452" y="947.2894267015578" label_side="left"></aux>
+                <aux name="excess\ncarbon" x="1501.1084616918374" y="1341.424654263617" label_side="top"></aux>
+                <aux name="policy\nphase_raw" x="934.693539688868" y="281.86025046891604" label_side="right"></aux>
+                <aux name="policy\nphase" x="1133.26501463977" y="644.8721474445694" label_side="right"></aux>
+                <aux name="cbam\neff" x="892.7361678288735" y="711.8867007543249" label_side="left"></aux>
+                <aux name="adapt\npropensity_eff" x="900.1646722925038" y="559.074047410495" label_side="bottom"></aux>
+                <aux name="crowd\neff" x="991.0062553335339" y="440.50761763007205" label_side="left"></aux>
+                <aux name="ch4_push\neff" x="1178.6542067509731" y="677.0853117657097" label_side="bottom"></aux>
+                <aux name="transfer\neff" x="1137.9601475172171" y="895.6790978435766" label_side="bottom"></aux>
+                <aux name="world\ngdp_tusd" x="1472.4194035343853" y="905.1939588452486" label_side="bottom"></aux>
+                <aux name="south\ngdp_share" x="877.7017378857972" y="630.676005861368" label_side="bottom"></aux>
+                <aux name="china\nu_raw" x="152.92293746686693" y="1068.9559523511523" label_side="bottom"></aux>
+                <aux name="china\nu" x="310.1882582336072" y="990.9778333743651" label_side="bottom"></aux>
+                <aux name="china_ets\ncommitted" x="538.8744302040731" y="916.3486076641933" label_side="bottom"></aux>
+                <aux name="china\nets_rate" x="331.8404528702422" y="873.2061112228895" label_side="top"></aux>
+                <aux name="unpriced\npool_ratio" x="531.5017237194133" y="880.1534572624308" label_side="right"></aux>
+                <aux name="cbam\nupgrade_raw" x="719.7246314744799" y="893.9883095249428" label_side="bottom"></aux>
+                <aux name="cbam\nupgrade" x="824.9141405125328" y="881.5537767928525" label_side="top"></aux>
+                <aux name="china\nbite_eff" x="792.9073318057386" y="972.0763463628313" label_side="bottom"></aux>
+                <aux name="nation\ncoop_eff" x="967.5749983106251" y="855.9244407211295" label_side="bottom"></aux>
+                <aux name="carbon\nprice_pos" x="737.0728358606808" y="712.5772797993861" label_side="right"></aux>
+                <aux name="effective_carbon\nprice_norm" x="987.0238299949162" y="794.3950885949961" label_side="bottom"></aux>
+                <aux name="effective\nprice_signal" x="1194.3652043585307" y="737.3217242496592" label_side="bottom"></aux>
+                <aux name="unabated\nco2" x="1361.1557694098128" y="971.6141166851819" label_side="right"></aux>
+                <aux name="unabated\nch4" x="1617.671770247318" y="708.6609849577054" label_side="left"></aux>
+                <aux name="unabated\nn2o" x="1572.7965271964968" y="893.1458612060228" label_side="bottom"></aux>
+                <aux name="leak\nunshielded" x="1104.2864588194193" y="755.3640595631864" label_side="bottom"></aux>
+                <aux name="co2_abate\nfrac" x="1298.4910958187434" y="790.4092953077583" label_side="bottom"></aux>
+                <aux name="co2\nemissions" x="1196.8921580035424" y="1006.7482113624611" label_side="left"></aux>
+                <aux name="ch4_abate\nfrac" x="1271.7537923041132" y="700.7832631379272" label_side="top"></aux>
+                <aux name="n2o_abate\nfrac" x="1223.2864588194193" y="802.2477239110215" label_side="bottom"></aux>
+                <aux name="n2o\nemissions" x="1299.929609620032" y="934.6493340238351" label_side="bottom"></aux>
+                <aux name="tipping\nexcess" x="1261.7010044778617" y="1465.8418928247856" label_side="left"></aux>
+                <aux name="equilibrium\nwarming" x="1262.735900065547" y="1205.7992032126788" label_side="bottom"></aux>
+                <aux name="excess\nwarming" x="912.9716449522496" y="870.5760039475081" label_side="bottom"></aux>
+                <aux name="felt\ndamage" x="948.6514010505822" y="655.9015721176756" label_side="top"></aux>
+                <aux name="urgency" x="1047.6713435405245" y="532.5580090214348" label_side="bottom"></aux>
+                <aux name="mitigation\ncost_gdp_share" x="1355.509704990267" y="825.0750717286425" label_side="right"></aux>
+                <aux name="adaptation\nspend_gdp_share" x="1004.2650146397701" y="656.664505671015" label_side="right"></aux>
+                <aux name="cbam_border\ngdp_share" x="885.2878092868183" y="756.4191896030275" label_side="bottom"></aux>
+                <aux name="climate_transfer\ngdp_share" x="1068.3941009359794" y="828.3585167578244" label_side="bottom"></aux>
+                <aux name="south\nint_raw" x="1061.0285583580026" y="696.6095468858422" label_side="bottom"></aux>
+                <aux name="north\nint_raw" x="977.4656582448017" y="707.4382285647131" label_side="bottom"></aux>
+                <aux name="south\nint_pos" x="1178.5020723958567" y="396.45796224960014" label_side="left"></aux>
+                <aux name="north\nint_pos" x="1094.0369225759994" y="436.77205731481735" label_side="right"></aux>
+                <aux name="inequity\nburden_index" x="1204.1555850082104" y="317.9794703519183" label_side="right"></aux>
+                <aux name="excess\ninequity" x="1113.9034930293963" y="338.2553417275454" label_side="left"></aux>
+                <aux name="policy_budget\nfactor" x="998.2861036902076" y="393.32850866959524" label_side="left"></aux>
+                <aux name="nation_scaled\npayoff" x="1023.6514010505822" y="590.5040734297132" label_side="bottom"></aux>
+                <aux name="nation\ntarget_prob" x="798.0491060373947" y="628.6474423890616" label_side="top"></aux>
+                <aux name="firm_scaled\npayoff" x="1146.3411763633292" y="551.5025110425914" label_side="bottom"></aux>
+                <aux name="firm_target\nprob" x="1253.325683157524" y="452.4782024819967" label_side="top"></aux>
+                <aux name="price\nscaled" x="980.1973719299825" y="554.0549672984677" label_side="bottom"></aux>
+                <aux name="price\ntarget_norm" x="653.5871370849036" y="584.9965774784174" label_side="bottom"></aux>
+                <aux name="nation\nexpand_pos" x="533.2408888071576" y="683.3258559911691" label_side="right"></aux>
+                <aux name="price_exc\nentrant" x="598.4615382842967" y="489.43739634353005" label_side="right"></aux>
+                <alias x="694.427109751241" y="1464.4169089018474" uid="145" label_side="bottom">
+                    <of>deep_ocean\ndelay_years</of>
+                </alias>
+                <alias x="671.0068793899416" y="702.3265238118013" uid="146" label_side="bottom">
+                    <of>nation\nadjust_years</of>
+                </alias>
+                <connector angle="298.562134086125">
+                    <from>adapt\npropensity</from>
+                    <to>adapt\npropensity_eff</to>
+                </connector>
+                <connector angle="159.79266704890674">
+                    <from>policy\nphase</from>
+                    <to>adapt\npropensity_eff</to>
+                </connector>
+                <connector angle="298.585325287391">
+                    <from>adapt_capital\ngdp_scale</from>
+                    <to>adaptation\nbuild</to>
+                </connector>
+                <connector angle="135">
+                    <from>adaptation\nshield</from>
+                    <to>adaptation\nbuild</to>
+                </connector>
+                <connector angle="142.58213267074487">
+                    <from>adaptation\nspend_gdp_share</from>
+                    <to>adaptation\nbuild</to>
+                </connector>
+                <connector angle="292.5">
+                    <from>adapt_life\nyears</from>
+                    <to>adaptation\ndepreciation</to>
+                </connector>
+                <connector angle="45">
+                    <from>adaptation\nshield</from>
+                    <to>adaptation\ndepreciation</to>
+                </connector>
+                <connector angle="84.02358986633436">
+                    <from>warming\nanomaly</from>
+                    <to>adaptation\ndepreciation</to>
+                </connector>
+                <connector angle="316.84866855329807">
+                    <from>adapt\npropensity_eff</from>
+                    <to>adaptation\nspend_gdp_share</to>
+                </connector>
+                <connector angle="311.18223498580596">
+                    <from>adaptation\nshield</from>
+                    <to>adaptation\nspend_gdp_share</to>
+                </connector>
+                <connector angle="66.88812994989996">
+                    <from>excess\nwarming</from>
+                    <to>adaptation\nspend_gdp_share</to>
+                </connector>
+                <connector angle="340.5269353461281">
+                    <from>carbon\nprice_norm</from>
+                    <to>carbon\nprice_pos</to>
+                </connector>
+                <connector angle="343.52181109997474">
+                    <from>carbon\nprice_pos</from>
+                    <to>cbam_border\ngdp_share</to>
+                </connector>
+                <connector angle="260.50478643945036">
+                    <from>cbam\neff</from>
+                    <to>cbam_border\ngdp_share</to>
+                </connector>
+                <connector angle="4.48359580991945">
+                    <from>nation\ncoop</from>
+                    <to>cbam_border\ngdp_share</to>
+                </connector>
+                <connector angle="47.39914763417897">
+                    <from>cbam\nstrength</from>
+                    <to>cbam\neff</to>
+                </connector>
+                <connector angle="195.5685479725562">
+                    <from>policy\nphase</from>
+                    <to>cbam\neff</to>
+                </connector>
+                <connector angle="6.741691991612697">
+                    <from>cbam\nupgrade_raw</from>
+                    <to>cbam\nupgrade</to>
+                </connector>
+                <connector angle="226.4663187829591">
+                    <from>cbam\neff</from>
+                    <to>cbam\nupgrade_raw</to>
+                </connector>
+                <connector angle="345.71897648234045">
+                    <from>ch4_push\neff</from>
+                    <to>ch4_abate\nfrac</to>
+                </connector>
+                <connector angle="25.273999174301935">
+                    <from>effective\nprice_signal</from>
+                    <to>ch4_abate\nfrac</to>
+                </connector>
+                <connector angle="27.023075291372663">
+                    <from>nation\ncoop_eff</from>
+                    <to>ch4_abate\nfrac</to>
+                </connector>
+                <connector angle="202.50000000000006">
+                    <from>methane\npolicy_push</from>
+                    <to>ch4_push\neff</to>
+                </connector>
+                <connector angle="324.636295995952">
+                    <from>policy\nphase</from>
+                    <to>ch4_push\neff</to>
+                </connector>
+                <connector angle="250.52751499937676">
+                    <from>cbam\nupgrade</from>
+                    <to>china\nbite_eff</to>
+                </connector>
+                <connector angle="18.07352607261555">
+                    <from>china\nu</from>
+                    <to>china_ets\ncommitted</to>
+                </connector>
+                <connector angle="30.443462243006536">
+                    <from>china_ets\nrollout_years</from>
+                    <to>china\nets_rate</to>
+                </connector>
+                <connector angle="79.5825688474074">
+                    <from>china\nu</from>
+                    <to>china\nets_rate</to>
+                </connector>
+                <connector angle="26.37396081254724">
+                    <from>china\nu_raw</from>
+                    <to>china\nu</to>
+                </connector>
+                <connector angle="246.51480405119344">
+                    <from>china_ets\nrollout_years</from>
+                    <to>china\nu_raw</to>
+                </connector>
+                <connector angle="0.41039814615351133">
+                    <from>china_ets\nstart_year</from>
+                    <to>china\nu_raw</to>
+                </connector>
+                <connector angle="338.5509862296103">
+                    <from>cbam_border\ngdp_share</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="125.76604334852718">
+                    <from>co2\nemissions</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="337.344656569411">
+                    <from>effective_carbon\nprice_norm</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="171.37172784586946">
+                    <from>gt_price\nto_tusd</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="135.93978615868784">
+                    <from>transfer\neff</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="169.23236537292135">
+                    <from>world\ngdp_tusd</from>
+                    <to>climate_transfer\ngdp_share</to>
+                </connector>
+                <connector angle="332.9856823592116">
+                    <from>effective\nprice_signal</from>
+                    <to>co2_abate\nfrac</to>
+                </connector>
+                <connector angle="258.59123320981">
+                    <from>firm\ngreen</from>
+                    <to>co2_abate\nfrac</to>
+                </connector>
+                <connector angle="244.8439084147024">
+                    <from>co2_abate\nfrac</from>
+                    <to>co2\nemissions</to>
+                </connector>
+                <connector angle="290.2229499928947">
+                    <from>leak\nunshielded</from>
+                    <to>co2\nemissions</to>
+                </connector>
+                <connector angle="326.66675351395656">
+                    <from>nation\ncoop_eff</from>
+                    <to>co2\nemissions</to>
+                </connector>
+                <connector angle="279.9721471756764">
+                    <from>policy\nphase</from>
+                    <to>co2\nemissions</to>
+                </connector>
+                <connector angle="192.07299484326194">
+                    <from>unabated\nco2</from>
+                    <to>co2\nemissions</to>
+                </connector>
+                <connector angle="257.6356241947441">
+                    <from>crowding\nout_weight</from>
+                    <to>crowd\neff</to>
+                </connector>
+                <connector angle="124.84189166328281">
+                    <from>policy\nphase</from>
+                    <to>crowd\neff</to>
+                </connector>
+                <connector angle="351.1419366202597">
+                    <from>adaptation\nspend_gdp_share</from>
+                    <to>cum_cost\ninflow</to>
+                </connector>
+                <connector angle="175.77145863931898">
+                    <from>cost_horizon\nyears</from>
+                    <to>cum_cost\ninflow</to>
+                </connector>
+                <connector angle="51.7160945850967">
+                    <from>mitigation\ncost_gdp_share</from>
+                    <to>cum_cost\ninflow</to>
+                </connector>
+                <connector angle="38.31464300883704">
+                    <from>deep_ocean\ndelay_years</from>
+                    <to>deep_ocean\ninflow</to>
+                </connector>
+                <connector angle="226.26493512966553">
+                    <from>warming\nanomaly</from>
+                    <to>deep_ocean\ninflow</to>
+                </connector>
+                <connector angle="27.197497670023722">
+                    <from>
+                        <alias uid="145"></alias>
+                    </from>
+                    <to>deep_ocean\noutflow</to>
+                </connector>
+                <connector angle="45">
+                    <from>deep_ocean\nwarming</from>
+                    <to>deep_ocean\noutflow</to>
+                </connector>
+                <connector angle="341.87489629933356">
+                    <from>carbon\nprice_pos</from>
+                    <to>effective_carbon\nprice_norm</to>
+                </connector>
+                <connector angle="72.45875960741199">
+                    <from>nation\ncoop_eff</from>
+                    <to>effective_carbon\nprice_norm</to>
+                </connector>
+                <connector angle="15.390248239176458">
+                    <from>effective_carbon\nprice_norm</from>
+                    <to>effective\nprice_signal</to>
+                </connector>
+                <connector angle="171.3487284317974">
+                    <from>aer_desulf\nyears</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="288.30361181388184">
+                    <from>co2\nemissions</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="13.773782336489148">
+                    <from>ecs\nco2</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="150.361673831363">
+                    <from>excess\ncarbon</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="246.1630290363094">
+                    <from>excess\nmethane_co2e</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="262.1894640773538">
+                    <from>n2o\nemissions</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="40.43599642526806">
+                    <from>preindustrial\ncarbon</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="330.1399219006713">
+                    <from>ref_ch4\nco2e</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="60.486044997888825">
+                    <from>ref_co2\n1990</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="332.70828631802823">
+                    <from>ref\nn2o_em</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="89.77198037575613">
+                    <from>tipping\nexcess</from>
+                    <to>equilibrium\nwarming</to>
+                </connector>
+                <connector angle="105.69943470197543">
+                    <from>fast\ncarbon</from>
+                    <to>excess\ncarbon</to>
+                </connector>
+                <connector angle="195.24271741210055">
+                    <from>perm\ncarbon</from>
+                    <to>excess\ncarbon</to>
+                </connector>
+                <connector angle="192.66174138503678">
+                    <from>inequity\nburden_index</from>
+                    <to>excess\ninequity</to>
+                </connector>
+                <connector angle="79.85014017753889">
+                    <from>warming\nanomaly</from>
+                    <to>excess\nwarming</to>
+                </connector>
+                <connector angle="299.0844658990263">
+                    <from>co2\nemissions</from>
+                    <to>fast_carbon\ninflow</to>
+                </connector>
+                <connector angle="45">
+                    <from>fast\ncarbon</from>
+                    <to>fast_carbon\noutflow</to>
+                </connector>
+                <connector angle="240.31110896985007">
+                    <from>tau_fast\ncarbon</from>
+                    <to>fast_carbon\noutflow</to>
+                </connector>
+                <connector angle="298.62676856775954">
+                    <from>adaptation\nshield</from>
+                    <to>felt\ndamage</to>
+                </connector>
+                <connector angle="80.56347034346635">
+                    <from>excess\nwarming</from>
+                    <to>felt\ndamage</to>
+                </connector>
+                <connector angle="235.86858159404784">
+                    <from>firm_adjust\nyears</from>
+                    <to>firm\nadopt_flow</to>
+                </connector>
+                <connector angle="278.18621939471916">
+                    <from>firm_target\nprob</from>
+                    <to>firm\nadopt_flow</to>
+                </connector>
+                <connector angle="298.48115528855516">
+                    <from>firm_adjust\nyears</from>
+                    <to>firm_revert\nflow</to>
+                </connector>
+                <connector angle="45">
+                    <from>firm\ngreen</from>
+                    <to>firm_revert\nflow</to>
+                </connector>
+                <connector angle="104.49072579443956">
+                    <from>effective\nprice_signal</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="174.42431166491738">
+                    <from>firm\ngreen</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="247.50000000000006">
+                    <from>hard\nabate_cost</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="78.34392911565425">
+                    <from>leak\nunshielded</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="59.57719768536168">
+                    <from>nation\ncoop_eff</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="313.10742631621713">
+                    <from>policy_budget\nfactor</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="349.13153395698316">
+                    <from>urgency</from>
+                    <to>firm_scaled\npayoff</to>
+                </connector>
+                <connector angle="42.78718702892519">
+                    <from>firm_scaled\npayoff</from>
+                    <to>firm_target\nprob</to>
+                </connector>
+                <connector angle="47.17001836949305">
+                    <from>north\nint_pos</from>
+                    <to>inequity\nburden_index</to>
+                </connector>
+                <connector angle="71.89816128567031">
+                    <from>south\nint_pos</from>
+                    <to>inequity\nburden_index</to>
+                </connector>
+                <connector angle="348.3864032403964">
+                    <from>cbam\neff</from>
+                    <to>leak\nunshielded</to>
+                </connector>
+                <connector angle="231.13138674843097">
+                    <from>ch4_lifetime\nyears</from>
+                    <to>methane\ndecay</to>
+                </connector>
+                <connector angle="45">
+                    <from>excess\nmethane_co2e</from>
+                    <to>methane\ndecay</to>
+                </connector>
+                <connector angle="39.531889873662635">
+                    <from>ch4_abate\nfrac</from>
+                    <to>methane\nemissions</to>
+                </connector>
+                <connector angle="19.507917955359574">
+                    <from>policy\nphase</from>
+                    <to>methane\nemissions</to>
+                </connector>
+                <connector angle="122.67912337064769">
+                    <from>unabated\nch4</from>
+                    <to>methane\nemissions</to>
+                </connector>
+                <connector angle="303.9746551673815">
+                    <from>ch4_abate\nfrac</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="328.70152700778624">
+                    <from>co2_abate\nfrac</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="187.95695386127272">
+                    <from>gt_ch4\nto_tusd</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="39.7045203025765">
+                    <from>gt_price\nto_tusd</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="350.2048694711047">
+                    <from>n2o_abate\nfrac</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="203.94380056033563">
+                    <from>unabated\nch4</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="92.20648173626489">
+                    <from>unabated\nco2</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="162.6054681275062">
+                    <from>unabated\nn2o</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="145.57693540618">
+                    <from>world\ngdp_tusd</from>
+                    <to>mitigation\ncost_gdp_share</to>
+                </connector>
+                <connector angle="289.62596466949884">
+                    <from>ch4_push\neff</from>
+                    <to>n2o_abate\nfrac</to>
+                </connector>
+                <connector angle="294.0105581210354">
+                    <from>effective\nprice_signal</from>
+                    <to>n2o_abate\nfrac</to>
+                </connector>
+                <connector angle="11.854909775195608">
+                    <from>nation\ncoop_eff</from>
+                    <to>n2o_abate\nfrac</to>
+                </connector>
+                <connector angle="300.06520778844543">
+                    <from>n2o_abate\nfrac</from>
+                    <to>n2o\nemissions</to>
+                </connector>
+                <connector angle="299.9052483066281">
+                    <from>policy\nphase</from>
+                    <to>n2o\nemissions</to>
+                </connector>
+                <connector angle="188.64848778708196">
+                    <from>unabated\nn2o</from>
+                    <to>n2o\nemissions</to>
+                </connector>
+                <connector angle="33.623430195997116">
+                    <from>china\nbite_eff</from>
+                    <to>nation\ncoop_eff</to>
+                </connector>
+                <connector angle="8.022833677536482">
+                    <from>china_ets\ncommitted</from>
+                    <to>nation\ncoop_eff</to>
+                </connector>
+                <connector angle="348.2125895662002">
+                    <from>nation\ncoop</from>
+                    <to>nation\ncoop_eff</to>
+                </connector>
+                <connector angle="270">
+                    <from>
+                        <alias uid="146"></alias>
+                    </from>
+                    <to>nation\ndefect_flow</to>
+                </connector>
+                <connector angle="45">
+                    <from>nation\ncoop</from>
+                    <to>nation\ndefect_flow</to>
+                </connector>
+                <connector angle="31.386539010514298">
+                    <from>nation\nadjust_years</from>
+                    <to>nation\nexpand_pos</to>
+                </connector>
+                <connector angle="145.2474170433838">
+                    <from>nation\ndefect_flow</from>
+                    <to>nation\nexpand_pos</to>
+                </connector>
+                <connector angle="85.67183763452067">
+                    <from>nation\njoin_flow</from>
+                    <to>nation\nexpand_pos</to>
+                </connector>
+                <connector angle="95.34854127057076">
+                    <from>china_ets\ncommitted</from>
+                    <to>nation\njoin_flow</to>
+                </connector>
+                <connector angle="25.904115572614614">
+                    <from>china\nets_rate</from>
+                    <to>nation\njoin_flow</to>
+                </connector>
+                <connector angle="319.7799307552223">
+                    <from>nation\nadjust_years</from>
+                    <to>nation\njoin_flow</to>
+                </connector>
+                <connector angle="208.91354228052992">
+                    <from>nation\ntarget_prob</from>
+                    <to>nation\njoin_flow</to>
+                </connector>
+                <connector angle="93.10649854993767">
+                    <from>unpriced\npool_ratio</from>
+                    <to>nation\njoin_flow</to>
+                </connector>
+                <connector angle="328.5578665944758">
+                    <from>adaptation\nshield</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="42.83621468232053">
+                    <from>cbam\neff</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="282.278348978993">
+                    <from>crowd\neff</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="204.64163419502484">
+                    <from>equity\nbacklash_w</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="250.31329485932832">
+                    <from>excess\ninequity</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="183.5532862978491">
+                    <from>firm\ngreen</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="116.06382864478996">
+                    <from>leak\nunshielded</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="23.900510399625432">
+                    <from>nation\ncoop</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="247.484897267322">
+                    <from>urgency</from>
+                    <to>nation_scaled\npayoff</to>
+                </connector>
+                <connector angle="189.59644377836037">
+                    <from>nation_scaled\npayoff</from>
+                    <to>nation\ntarget_prob</to>
+                </connector>
+                <connector angle="66.69928664328876">
+                    <from>north\nint_raw</from>
+                    <to>north\nint_pos</to>
+                </connector>
+                <connector angle="242.17403803678303">
+                    <from>adaptation\nspend_gdp_share</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="27.98503861234741">
+                    <from>cbam_border\ngdp_share</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="126.94207199222697">
+                    <from>climate_transfer\ngdp_share</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="299.2096509899327">
+                    <from>felt\ndamage</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="162.71530415079374">
+                    <from>mitigation\ncost_gdp_share</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="322.42392345212176">
+                    <from>south\ngdp_share</from>
+                    <to>north\nint_raw</to>
+                </connector>
+                <connector angle="324.4471874647453">
+                    <from>co2\nemissions</from>
+                    <to>perm_carbon\ninflow</to>
+                </connector>
+                <connector angle="45">
+                    <from>perm\ncarbon</from>
+                    <to>perm_carbon\noutflow</to>
+                </connector>
+                <connector angle="206.07298492494107">
+                    <from>tau_perm\ncarbon</from>
+                    <to>perm_carbon\noutflow</to>
+                </connector>
+                <connector angle="34.17895856761464">
+                    <from>adaptation\nshield</from>
+                    <to>policy_budget\nfactor</to>
+                </connector>
+                <connector angle="81.2283045705002">
+                    <from>crowd\neff</from>
+                    <to>policy_budget\nfactor</to>
+                </connector>
+                <connector angle="298.679141309264">
+                    <from>policy\nphase_raw</from>
+                    <to>policy\nphase</to>
+                </connector>
+                <connector angle="278.42896684563436">
+                    <from>policy\nramp_years</from>
+                    <to>policy\nphase_raw</to>
+                </connector>
+                <connector angle="259.0001757481381">
+                    <from>policy\nstart_year</from>
+                    <to>policy\nphase_raw</to>
+                </connector>
+                <connector angle="45">
+                    <from>carbon\nprice_norm</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="92.16671626209569">
+                    <from>nation\nadjust_years</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="126.36585597568507">
+                    <from>nation\ncoop</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="128.31510090629365">
+                    <from>nation\nexpand_pos</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="305.46604379276306">
+                    <from>price_adjust\nyears</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="215.1801114334652">
+                    <from>price_exc\nentrant</from>
+                    <to>price\ndecay_flow</to>
+                </connector>
+                <connector angle="121.84795768548997">
+                    <from>carbon\nprice_pos</from>
+                    <to>price_exc\nentrant</to>
+                </connector>
+                <connector angle="226.08099695905204">
+                    <from>price_adjust\nyears</from>
+                    <to>price\nincrease_flow</to>
+                </connector>
+                <connector angle="180.56042578692924">
+                    <from>price\ntarget_norm</from>
+                    <to>price\nincrease_flow</to>
+                </connector>
+                <connector angle="332.0372556933032">
+                    <from>adaptation\nshield</from>
+                    <to>price\nscaled</to>
+                </connector>
+                <connector angle="61.00731897130953">
+                    <from>cbam\neff</from>
+                    <to>price\nscaled</to>
+                </connector>
+                <connector angle="264.56224325051966">
+                    <from>crowd\neff</from>
+                    <to>price\nscaled</to>
+                </connector>
+                <connector angle="177.37441945525342">
+                    <from>firm\ngreen</from>
+                    <to>price\nscaled</to>
+                </connector>
+                <connector angle="197.67168692187903">
+                    <from>urgency</from>
+                    <to>price\nscaled</to>
+                </connector>
+                <connector angle="74.14278061022446">
+                    <from>nation\ncoop</from>
+                    <to>price\ntarget_norm</to>
+                </connector>
+                <connector angle="185.41179750797338">
+                    <from>price\nscaled</from>
+                    <to>price\ntarget_norm</to>
+                </connector>
+                <connector angle="22.5">
+                    <from>s_gdp\nhalf_yr</from>
+                    <to>south\ngdp_share</to>
+                </connector>
+                <connector angle="68.62558791958469">
+                    <from>south\nint_raw</from>
+                    <to>south\nint_pos</to>
+                </connector>
+                <connector angle="324.86558736435313">
+                    <from>adaptation\nspend_gdp_share</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="18.794919581991962">
+                    <from>cbam_border\ngdp_share</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="93.1998402898979">
+                    <from>climate_transfer\ngdp_share</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="340.08737382901506">
+                    <from>felt\ndamage</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="156.43107000179916">
+                    <from>mitigation\ncost_gdp_share</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="340.2188645414615">
+                    <from>south\ngdp_share</from>
+                    <to>south\nint_raw</to>
+                </connector>
+                <connector angle="207.46036898793975">
+                    <from>excess\ncarbon</from>
+                    <to>tipping\nexcess</to>
+                </connector>
+                <connector angle="81.7134051514659">
+                    <from>tipping\ncarbon</from>
+                    <to>tipping\nexcess</to>
+                </connector>
+                <connector angle="51.5649167235735">
+                    <from>tipping\nscale_carbon</from>
+                    <to>tipping\nexcess</to>
+                </connector>
+                <connector angle="46.65117940729908">
+                    <from>climate\ntransfer_share</from>
+                    <to>transfer\neff</to>
+                </connector>
+                <connector angle="271.07245784053214">
+                    <from>policy\nphase</from>
+                    <to>transfer\neff</to>
+                </connector>
+                <connector angle="213.6472813034308">
+                    <from>base\nch4_1990</from>
+                    <to>unabated\nch4</to>
+                </connector>
+                <connector angle="231.2026573933848">
+                    <from>ch4_gdp\nslope</from>
+                    <to>unabated\nch4</to>
+                </connector>
+                <connector angle="53.53286512919988">
+                    <from>world\ngdp_tusd</from>
+                    <to>unabated\nch4</to>
+                </connector>
+                <connector angle="153.74487979070693">
+                    <from>co2_aeei\nhorizon</from>
+                    <to>unabated\nco2</to>
+                </connector>
+                <connector angle="144.96598843736496">
+                    <from>co2_intensity\n1990</from>
+                    <to>unabated\nco2</to>
+                </connector>
+                <connector angle="210.8355949025496">
+                    <from>world\ngdp_tusd</from>
+                    <to>unabated\nco2</to>
+                </connector>
+                <connector angle="165.35472828881743">
+                    <from>base\nn2o_1990</from>
+                    <to>unabated\nn2o</to>
+                </connector>
+                <connector angle="145.2341733636127">
+                    <from>n2o_gdp\nslope</from>
+                    <to>unabated\nn2o</to>
+                </connector>
+                <connector angle="6.844373057075472">
+                    <from>world\ngdp_tusd</from>
+                    <to>unabated\nn2o</to>
+                </connector>
+                <connector angle="101.51325406472381">
+                    <from>china_ets\ncommitted</from>
+                    <to>unpriced\npool_ratio</to>
+                </connector>
+                <connector angle="236.5033823840525">
+                    <from>nation\ncoop</from>
+                    <to>unpriced\npool_ratio</to>
+                </connector>
+                <connector angle="51.242579463650486">
+                    <from>felt\ndamage</from>
+                    <to>urgency</to>
+                </connector>
+                <connector angle="45">
+                    <from>warming\nanomaly</from>
+                    <to>warming\ndecay</to>
+                </connector>
+                <connector angle="320.3893117599734">
+                    <from>warming\ndelay_years</from>
+                    <to>warming\ndecay</to>
+                </connector>
+                <connector angle="69.34458956464874">
+                    <from>deep_ocean\nwarming</from>
+                    <to>warming\nincrease</to>
+                </connector>
+                <connector angle="176.76778069410236">
+                    <from>equilibrium\nwarming</from>
+                    <to>warming\nincrease</to>
+                </connector>
+                <connector angle="219.6106882400266">
+                    <from>warming\ndelay_years</from>
+                    <to>warming\nincrease</to>
+                </connector>
+                <connector angle="154.12753761985647">
+                    <from>gdp\nhalf_yr</from>
+                    <to>world\ngdp_tusd</to>
+                </connector>
+                <connector angle="202.50000000000006">
+                    <from>gdp\nlin_yr</from>
+                    <to>world\ngdp_tusd</to>
+                </connector>
+            </view>
+        </views>
+    </model>
+</xmile>
